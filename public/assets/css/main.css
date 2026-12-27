@@ -1,8 +1,8 @@
 * {box-sizing:border-box}
 body {margin:0;background:#fffcf6;color:#153f37;font:16px/1.55 "Segoe UI",sans-serif}
 .wrap {width:min(1180px,92%);margin:auto}
-.bar,.logo,.bar nav,.tools,.tools form {display:flex;align-items:center;gap:1rem}
-.bar,.tools {justify-content:space-between}
+.bar,.logo,.bar nav,.tools-title {display:flex;align-items:center;gap:1rem}
+.bar,.tools-title {justify-content:space-between}
 .bar {padding:18px 0;border-bottom:1px solid #dedfd4}
 .bar a {text-decoration:none;font-weight:600}
 a {color:inherit}
@@ -12,15 +12,49 @@ a:hover,summary:hover {color:#ac4220}
 .bar nav {gap:32px}
 .home h1,.home h2,.home h3 {margin:0;line-height:1.1;letter-spacing:-.04em}
 .intro {text-align:center;padding:clamp(36px,5vw,74px) 0}
-.intro strong {font-size:12px;letter-spacing:.18em}
-.intro h1 {font:bold clamp(44px,7vw,92px)/1.12 Georgia,serif;margin:10px 0 14px}
-.intro em {color:#c44d25}
-.intro p {margin:0;color:#48645c;font-size:18px}
-.tools,.tools form {flex-wrap:wrap}
-.tools form {gap:8px}
+.welcome {
+    display:grid;
+    grid-template-columns:48% 52%;
+    background:#e1efe4;
+    overflow:hidden;
+    border-radius:32px;
+    margin:18px 0 38px;
+}
+.welcome-copy {padding:clamp(30px,3.5vw,48px) 0 36px 11%;align-self:center}
+.welcome-copy strong {font-size:12px;letter-spacing:.15em}
+.welcome h1 {font:bold clamp(54px,6.3vw,84px)/.98 Georgia,serif;margin:16px 0}
+.welcome em {color:#bd4920}
+.welcome p {margin:0 0 22px;color:#36584e;font-size:18px}
+.welcome .action {font-weight:600}
+.welcome .action span {margin-left:12px}
+.welcome-art {position:relative;align-self:end;margin-top:24px}
+.welcome-art img {width:100%;height:auto;display:block}
+.welcome-art svg {position:absolute;top:0;left:8%;width:12%;color:#d45629;transform:rotate(-14deg)}
+#ilanlar {scroll-margin-top:20px}
+.visit span {display:flex;align-items:center;gap:5px;overflow-wrap:anywhere}
+.pets article:focus-within,.pets article:hover {border-color:#97b4a7;box-shadow:0 8px 22px #153f3710}
+@media (max-width:800px) {
+    .welcome {grid-template-columns:1fr;text-align:center;border-radius:24px;margin-bottom:26px}
+    .welcome-copy {padding:28px 16px 0}
+    .welcome h1 {font-size:clamp(44px,8vw,60px)}
+    .welcome p {font-size:16px;margin-bottom:14px}
+    .welcome-art {width:min(100%,420px);margin:16px auto 0}
+}
+.tools-title {flex-wrap:wrap;margin-bottom:18px}
+.tools form {display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:end;gap:12px}
+.tools label {font-size:14px;font-weight:600}
+.tools select {display:block;margin-top:5px;width:100%;min-width:0}
+.tools select,.tools button {min-height:46px}
+@media(max-width:800px) {
+    .tools form {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .tools button {grid-column:1/-1}
+}
+@media(max-width:360px) {
+    .tools form {grid-template-columns:1fr}
+}
 .home h2 {font-size:clamp(24px,3vw,32px)}
 .tools small {font-size:16px;background:#e1eee4;border-radius:30px;padding:4px 10px;vertical-align:middle}
-.tools select,.tools button {padding:10px 14px;border-radius:24px;background:white;border:1px solid #cbd5cc;font:inherit;color:inherit;cursor:pointer}
+.tools select,.tools button {padding:10px 14px;border-radius:24px;background:white;border:1px solid #cbd5cc;font:400 16px "Segoe UI",sans-serif;color:inherit;cursor:pointer}
 .tools button {background:#185b49;color:white;border-color:transparent;padding-inline:24px}
 .tools button:hover {background:#123f35}
 .notice {font-size:14px;color:#596960;margin:10px 0 20px}
@@ -70,6 +104,8 @@ footer.bar {font-size:14px;border-top:1px solid #dedfd4;border-bottom:none}
     .pets {gap:12px}
     .info {padding:13px;font-size:14px}
     .info h3 {font-size:22px}
+    .visit {flex-direction:column;gap:8px}
+    .visit b {padding-top:4px}
     .pets article {border-radius:16px}
 }
 @media(max-width:380px) {
