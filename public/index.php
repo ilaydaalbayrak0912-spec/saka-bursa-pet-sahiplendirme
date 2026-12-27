@@ -25,10 +25,19 @@ $sonuc = array_filter($ilanlar, function ($ilan) use ($secim) {
 require __DIR__ . '/../app/views/header.php';
 ?>
 <main class="wrap home">
-    <div class="intro">
-        <strong>BURSA · SAHİPLENDİRME</strong>
-        <h1>Bir dost, <em>bir yuva.</em></h1>
-        <p>Bursa’da yuva bekleyen dostlarla tanış.</p>
+    <div class="welcome">
+        <div class="welcome-copy">
+            <strong>BURSA · SAHİPLENDİRME</strong>
+            <h1>Bir dost,<br><em>bir yuva.</em></h1>
+            <p>Bursa’da yuva bekleyen dostlarla tanış.</p>
+            <a class="action" href="#ilanlar">İlanları keşfet <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="welcome-art" aria-hidden="true">
+            <img src="assets/images/dostlar.png" width="1536" height="1024" alt="" fetchpriority="high">
+            <svg viewBox="0 0 80 76" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
+                <path d="M43 66C-18 31 18 2 34 31C41 -9 91 8 43 66Z"/>
+            </svg>
+        </div>
     </div>
     <section id="ilanlar">
         <div class="tools">
@@ -54,7 +63,10 @@ require __DIR__ . '/../app/views/header.php';
                     <div class="info">
                         <h3><?= metin($ilan['baslik']) ?></h3>
                         <span><?= metin(implode(' · ', array_filter([$ilan['tur'], $ilan['cinsiyet'], $ilan['yas']]))) ?></span>
-                        <div class="visit"><?= metin($ilan['ilce'] ?: 'Bursa') ?> <b>Tanış →</b></div>
+                        <div class="visit">
+                            <span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10Q20 15 12 22Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg><?= metin($ilan['ilce'] ?: 'Bursa') ?></span>
+                            <b>Tanış →</b>
+                        </div>
                     </div>
                 </a>
             </article>
