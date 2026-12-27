@@ -1,0 +1,13 @@
+/* İzzetefe – ortak stiller ve ana sayfa */
+body {
+    margin: 0;
+    font: 1rem/1.5 system-ui, sans-serif;
+    background: #f6faf6;
+    color: #174c40;
+}
+
+main {
+    max-width: 64rem;
+    margin: 10vh auto;
+    padding: 1.5rem;
+}
