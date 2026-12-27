@@ -1,0 +1,271 @@
+/* Saka - Bursa Pet Sahiplendirme | Başvuru Formu Stilleri */
+
+.saka-form {
+    width: 92%;
+    max-width: 780px;
+    margin: 32px auto 64px;
+    font-family: "Segoe UI", sans-serif;
+    color: #153F37;
+    line-height: 1.55;
+    box-sizing: border-box;
+}
+
+.saka-form *,
+.saka-form *::before,
+.saka-form *::after {
+    box-sizing: border-box;
+}
+
+.saka-form-geri {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #185B49;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 24px;
+}
+
+.saka-form-geri:hover {
+    color: #123F35;
+    text-decoration: underline;
+}
+
+.saka-form-baslik {
+    font-size: clamp(28px, 4vw, 36px);
+    font-weight: 700;
+    color: #153F37;
+    margin: 0 0 8px;
+}
+
+.saka-form-aciklama {
+    font-size: 16px;
+    color: #52685F;
+    margin: 0 0 24px;
+}
+
+/* Seçilen Hayvan Özeti */
+.saka-form-hayvan-ozet {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: #E4F0E7;
+    border: 1px solid #E2E5DB;
+    border-radius: 24px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+}
+
+.saka-form-hayvan-foto {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #FFFFFF;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: #52685F;
+}
+
+.saka-form-hayvan-foto img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.saka-form-hayvan-bilgi strong {
+    display: block;
+    font-size: 18px;
+    color: #153F37;
+}
+
+.saka-form-hayvan-bilgi span {
+    font-size: 14px;
+    color: #52685F;
+}
+
+/* Form Kartı */
+.saka-form-kart {
+    background: #FFFFFF;
+    border: 1px solid #E2E5DB;
+    border-radius: 24px;
+    padding: 24px;
+}
+
+.saka-form-bolum {
+    margin-bottom: 32px;
+}
+
+.saka-form-bolum:last-of-type {
+    margin-bottom: 24px;
+}
+
+.saka-form-bolum-baslik {
+    font-size: 20px;
+    font-weight: 600;
+    color: #153F37;
+    margin: 0 0 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #E2E5DB;
+}
+
+.saka-form-satir {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.saka-form-grup {
+    margin-bottom: 16px;
+}
+
+.saka-form-etiket {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #153F37;
+    margin-bottom: 6px;
+}
+
+.saka-form-input,
+.saka-form-select,
+.saka-form-textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 16px;
+    color: #153F37;
+    background: #FFFCF6;
+    border: 1px solid #E2E5DB;
+    border-radius: 12px;
+    transition: border-color 0.2s ease;
+}
+
+.saka-form-textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.saka-form-input:focus-visible,
+.saka-form-select:focus-visible,
+.saka-form-textarea:focus-visible,
+.saka-form-buton:focus-visible,
+.saka-form-geri:focus-visible {
+    outline: 3px solid #C44D25;
+    outline-offset: 2px;
+}
+
+.saka-form-secenekler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-top: 4px;
+}
+
+.saka-form-radyo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 16px;
+    color: #153F37;
+    cursor: pointer;
+}
+
+.saka-form-radyo input {
+    width: 18px;
+    height: 18px;
+    accent-color: #185B49;
+}
+
+.saka-form-onay {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    color: #52685F;
+    margin-bottom: 16px;
+}
+
+.saka-form-onay input {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: #185B49;
+    flex-shrink: 0;
+}
+
+.saka-form-onay a {
+    color: #185B49;
+    font-weight: 600;
+}
+
+.saka-form-hata {
+    display: block;
+    font-size: 14px;
+    color: #C44D25;
+    margin-top: 6px;
+    min-height: 18px;
+}
+
+.saka-form-not {
+    background: #E4F0E7;
+    color: #153F37;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.saka-form-buton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 12px 28px;
+    background: #185B49;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 24px;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.saka-form-buton:hover {
+    background: #123F35;
+}
+
+@media (max-width: 620px) {
+    .saka-form-satir {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .saka-form-kart {
+        padding: 20px;
+    }
+
+    .saka-form-buton {
+        width: 100%;
+    }
+}
+
+@media (max-width: 380px) {
+    .saka-form {
+        width: 94%;
+    }
+
+    .saka-form-hayvan-ozet {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
