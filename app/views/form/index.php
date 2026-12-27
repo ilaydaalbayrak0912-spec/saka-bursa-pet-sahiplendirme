@@ -1,48 +1,21 @@
-<?php
-// Geçici önizleme verisi (Eymen'in örnek 01 Boncuk ilanı)
-// Gerçek akışta Enes/Semiha sunucu tarafından ilanı doğrulayacak.
-$ilanId = isset($_GET['ilan_id']) ? (int)$_GET['ilan_id'] : 1;
-
-$secilenIlan = [
-    'id'       => $ilanId,
-    'baslik'   => 'Boncuk',
-    'tur'      => 'Kedi',
-    'yas'      => '1 yaş',
-    'fotograf' => '' // Eymen yüklediğinde eklenecek
-];
-?>
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sahiplenme Başvuru Formu | Saka – Bursa Pet Sahiplendirme</title>
-    <link rel="stylesheet" href="../../../public/assets/css/form.css">
-</head>
-<body style="margin:0; background:#FFFCF6;">
-
 <main class="wrap saka-form">
-    <a href="../detay/index.php?id=<?php echo (int)$secilenIlan['id']; ?>" class="saka-form-geri">← İlan detayına geri dön</a>
+    <a href="detay.php?id=<?php echo (int)$ilan['id']; ?>" class="saka-form-geri">← İlan detayına geri dön</a>
 
     <h1 class="saka-form-baslik">Sahiplenme Başvuru Formu</h1>
-    <p class="saka-form-aciklama">Başvurunuz önizleme modundadır. Sunucu bağlantısı tamamlandığında kayıt alınacaktır.</p>
+    <p class="saka-form-aciklama">Bu form önizleme amaçlıdır. Yalnızca örnek bilgiler kullanın. Başvurular henüz kaydedilmiyor.</p>
 
     <div class="saka-form-hayvan-ozet">
         <div class="saka-form-hayvan-foto">
-            <?php if (!empty($secilenIlan['fotograf'])): ?>
-                <img src="<?php echo htmlspecialchars($secilenIlan['fotograf']); ?>" alt="<?php echo htmlspecialchars($secilenIlan['baslik']); ?>">
-            <?php else: ?>
-                <span>Fotoğraf</span>
-            <?php endif; ?>
+            <?php sakaFoto($ilan); ?>
         </div>
         <div class="saka-form-hayvan-bilgi">
-            <strong><?php echo htmlspecialchars($secilenIlan['baslik']); ?></strong>
-            <span><?php echo htmlspecialchars($secilenIlan['tur'] . ' · ' . $secilenIlan['yas']); ?></span>
+            <strong><?php echo htmlspecialchars($ilan['baslik']); ?></strong>
+            <span><?php echo htmlspecialchars(turAdi($ilan['tur']) . ' · ' . $ilan['yas']); ?></span>
         </div>
     </div>
 
-    <form id="sakaBasvuruForm" class="saka-form-kart" novalidate>
-        <input type="hidden" name="ilan_id" value="<?php echo (int)$secilenIlan['id']; ?>">
+    <form method="post" id="sakaBasvuruForm" class="saka-form-kart" novalidate>
+        <input type="hidden" name="ilan_id" value="<?php echo (int)$ilan['id']; ?>">
 
         <!-- A. Kişisel Bilgiler -->
         <section class="saka-form-bolum">
@@ -135,7 +108,7 @@ $secilenIlan = [
         <div class="saka-form-onay">
             <input type="checkbox" id="aydinlatma" required>
             <label for="aydinlatma">
-                <a href="#aydinlatma-metni">Aydınlatma metni</a> (Eymen'den eklenecek) içeriğini okudum ve kabul ediyorum.
+                Bu önizlemede yalnızca örnek bilgiler kullandım.
             </label>
         </div>
         <span class="saka-form-hata" id="hata-aydinlatma"></span>
@@ -144,7 +117,7 @@ $secilenIlan = [
             Önizleme kontrolü başarılı! Gerçek başvuru kaydı, sunucu bağlantısı tamamlandığında alınacaktır.
         </div>
 
-        <button type="submit" class="saka-form-buton">Başvuruyu gönder</button>
+        <button type="submit" class="saka-form-buton">Formu kontrol et</button>
     </form>
 </main>
 
@@ -178,7 +151,7 @@ document.getElementById('sakaBasvuruForm').addEventListener('submit', function (
     const onay = document.getElementById('aydinlatma');
     const onayHata = document.getElementById('hata-aydinlatma');
     if (!onay.checked) {
-        onayHata.textContent = 'Devam etmek için aydınlatma metnini onaylamanız gerekir.';
+        onayHata.textContent = 'Lütfen yalnızca örnek bilgiler kullandığınızı doğrulayın.';
         gecerli = false;
     } else {
         onayHata.textContent = '';
@@ -187,6 +160,3 @@ document.getElementById('sakaBasvuruForm').addEventListener('submit', function (
     document.getElementById('onizlemeNotu').style.display = gecerli ? 'block' : 'none';
 });
 </script>
-
-</body>
-</html>

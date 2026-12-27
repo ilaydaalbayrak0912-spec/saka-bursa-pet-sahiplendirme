@@ -1,65 +1,17 @@
 <?php
-// Geçici önizleme verisi (Eymen'in örnek 01 Boncuk ilanı)
-// Gerçek akışta Semiha'nın veritabanından dinamik gelecek.
-$ilan = [
-    'id'       => isset($_GET['id']) ? (int)$_GET['id'] : 1,
-    'baslik'   => 'Boncuk',
-    'tur'      => 'kedi',
-    'cins'     => 'Tekir melezi',
-    'yas'      => '1 yaş',
-    'cinsiyet' => 'disi',
-    'ilce'     => '', // Henüz netleşmedi / Belirtilmedi
-    'aciklama' => 'Meraklı ve oyuncu Boncuk, pencere kenarında uyuyabileceği sıcak bir yuva arıyor.',
-    'fotograf' => '', // Eymen public/assets/images/ içine yüklediğinde eklenecek
-    'durum'    => 'aktif' // aktif, sahiplendirildi, pasif
-];
-
-$turEtiketleri = [
-    'kedi'  => 'Kedi',
-    'kopek' => 'Köpek',
-    'kus'   => 'Kuş',
-    'diger' => 'Diğer'
-];
-
-$cinsiyetEtiketleri = [
-    'disi'       => 'Dişi',
-    'erkek'      => 'Erkek',
-    'bilinmiyor' => 'Belirtilmedi'
-];
-
-$turText      = $turEtiketleri[$ilan['tur']] ?? 'Belirtilmedi';
-$cinsiyetText = $cinsiyetEtiketleri[$ilan['cinsiyet']] ?? 'Belirtilmedi';
-$cinsText     = $ilan['cins'] !== '' ? $ilan['cins'] : 'Belirtilmedi';
-$yasText      = $ilan['yas'] !== '' ? $ilan['yas'] : 'Belirtilmedi';
-$ilceText     = $ilan['ilce'] !== '' ? $ilan['ilce'] : 'Belirtilmedi';
-
+$turText = turAdi($ilan['tur']);
+$cinsiyetText = cinsiyetAdi($ilan['cinsiyet']);
+$cinsText = $ilan['cins'] ?: 'Belirtilmedi';
+$yasText = $ilan['yas'] ?: 'Belirtilmedi';
+$ilceText = $ilan['ilce'] ?: 'Belirtilmedi';
 $durum = $ilan['durum'];
 ?>
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo htmlspecialchars($ilan['baslik']); ?> | Saka – Bursa Pet Sahiplendirme</title>
-    <link rel="stylesheet" href="../../../public/assets/css/detay.css">
-</head>
-<body style="margin:0; background:#FFFCF6;">
-
 <main class="wrap saka-detay">
     <a href="./#ilanlar" class="saka-detay-geri">← İlanlara geri dön</a>
 
     <section class="saka-detay-kart" aria-label="Hayvan detay bilgileri">
         <div class="saka-detay-gorsel">
-            <?php if (!empty($ilan['fotograf'])): ?>
-                <img
-                    src="<?php echo htmlspecialchars($ilan['fotograf']); ?>"
-                    alt="<?php echo htmlspecialchars($ilan['baslik'] . ' - ' . $turText); ?>"
-                >
-            <?php else: ?>
-                <div class="saka-detay-gorsel-yok">
-                    Fotoğraf henüz eklenmedi
-                </div>
-            <?php endif; ?>
+            <?php sakaFoto($ilan); ?>
         </div>
 
         <div class="saka-detay-bilgi">
@@ -103,7 +55,7 @@ $durum = $ilan['durum'];
 
             <div>
                 <?php if ($durum === 'aktif'): ?>
-                    <a href="../form/index.php?ilan_id=<?php echo (int)$ilan['id']; ?>" class="saka-detay-buton">
+                    <a href="basvuru.php?ilan_id=<?php echo (int)$ilan['id']; ?>" class="saka-detay-buton">
                         Sahiplenmek istiyorum
                     </a>
                 <?php elseif ($durum === 'sahiplendirildi'): ?>
@@ -122,6 +74,3 @@ $durum = $ilan['durum'];
         </p>
     </section>
 </main>
-
-</body>
-</html>
