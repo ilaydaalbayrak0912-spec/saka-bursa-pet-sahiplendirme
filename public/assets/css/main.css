@@ -1,13 +1,63 @@
-/* İzzetefe – ortak stiller ve ana sayfa */
-body {
-    margin: 0;
-    font: 1rem/1.5 system-ui, sans-serif;
-    background: #f6faf6;
-    color: #174c40;
+* {box-sizing:border-box}
+body {margin:0;background:#fffcf6;color:#153f37;font:16px/1.55 "Segoe UI",sans-serif}
+.wrap {width:min(1180px,92%);margin:auto}
+.bar,.logo,.bar nav,.tools,.tools form {display:flex;align-items:center;gap:1rem}
+.bar,.tools {justify-content:space-between}
+.bar {padding:18px 0;border-bottom:1px solid #dedfd4}
+.bar a {text-decoration:none;font-weight:600}
+a {color:inherit}
+a:hover,summary:hover {color:#ac4220}
+.bar .logo {font-size:32px;letter-spacing:-2px;font-weight:850;gap:7px}
+.logo svg {color:#e76839;transform:rotate(-15deg)}
+.bar nav {gap:32px}
+.home h1,.home h2,.home h3 {margin:0;line-height:1.1;letter-spacing:-.04em}
+.intro {text-align:center;padding:clamp(36px,5vw,74px) 0}
+.intro strong {font-size:12px;letter-spacing:.18em}
+.intro h1 {font:bold clamp(44px,7vw,92px)/1.12 Georgia,serif;margin:10px 0 14px}
+.intro em {color:#c44d25}
+.intro p {margin:0;color:#48645c;font-size:18px}
+.tools,.tools form {flex-wrap:wrap}
+.tools form {gap:8px}
+.home h2 {font-size:clamp(24px,3vw,32px)}
+.tools small {font-size:16px;background:#e1eee4;border-radius:30px;padding:4px 10px;vertical-align:middle}
+.tools select,.tools button {padding:10px 14px;border-radius:24px;background:white;border:1px solid #cbd5cc;font:inherit;color:inherit;cursor:pointer}
+.tools button {background:#185b49;color:white;border-color:transparent;padding-inline:24px}
+.tools button:hover {background:#123f35}
+.notice {font-size:14px;color:#596960;margin:10px 0 20px}
+.pets {display:grid;grid-template-columns:repeat(4,1fr);gap:22px;align-items:start}
+.pets article {overflow:hidden;border-radius:24px;background:white;border:1px solid #e2e5db}
+.photo {aspect-ratio:1;background-image:url(../images/saka-demo2.png);background-size:303% auto}
+.p1,.p2,.p3,.p4 {background-image:url(../images/saka-demo.png);background-size:202% auto}
+.p1,.p5 {background-position:0 0}
+.p2,.p7 {background-position:100% 0}
+.p3,.p8 {background-position:0 100%}
+.p4,.p10 {background-position:100% 100%}
+.p6 {background-position:50% 0}
+.p9 {background-position:50% 100%}
+.info {padding:20px}
+.info h3 {font-size:26px;margin-bottom:6px}
+.info span,.info small {color:#52685f}
+.info details {margin-top:16px;border-top:1px solid #e6ebe6;padding-top:12px}
+.info summary {cursor:pointer;font-weight:650;list-style:none}
+.info summary::after {content:"+";float:right;color:#bd4920}
+.info details[open] summary::after {content:"−"}
+#surec {background:#e4f0e7;border-radius:24px;padding:clamp(22px,4vw,52px);margin:50px 0}
+#surec ol {padding-left:22px;margin-bottom:0}
+#surec li {margin-top:10px}
+footer.bar {font-size:14px;border-top:1px solid #dedfd4;border-bottom:none}
+@media(max-width:950px) {
+    .pets {grid-template-columns:repeat(2,1fr)}
 }
-
-main {
-    max-width: 64rem;
-    margin: 10vh auto;
-    padding: 1.5rem;
+@media(max-width:620px) {
+    .bar,.bar nav {gap:12px;font-size:14px;flex-wrap:wrap}
+    .bar .logo {font-size:26px}
+    .intro p {font-size:16px}
+    .tools select,.tools button {font-size:14px;padding:11px 8px}
+    .pets {gap:12px}
+    .info {padding:13px;font-size:14px}
+    .info h3 {font-size:22px}
+    .pets article {border-radius:16px}
+}
+@media(max-width:380px) {
+    .pets {grid-template-columns:1fr}
 }
