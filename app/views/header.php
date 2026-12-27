@@ -3,8 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Saka – Bursa Pet Sahiplendirme</title>
+    <title><?= isset($baslik) ? htmlspecialchars($baslik, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8")." · " : "" ?>Saka – Bursa Pet Sahiplendirme</title>
     <link rel="stylesheet" href="assets/css/main.css">
+    <?php if (isset($sayfa) && in_array($sayfa, ['detay','form'], true) && is_file(__DIR__.'/../../public/assets/css/'.$sayfa.'.css')): ?>
+        <link rel="stylesheet" href="assets/css/<?= $sayfa ?>.css">
+    <?php endif ?>
     <script src="assets/js/main.js" defer></script>
 </head>
 <body>

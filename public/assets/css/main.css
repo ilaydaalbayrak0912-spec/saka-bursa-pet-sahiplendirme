@@ -37,10 +37,24 @@ a:hover,summary:hover {color:#ac4220}
 .info {padding:20px}
 .info h3 {font-size:26px;margin-bottom:6px}
 .info span,.info small {color:#52685f}
-.info details {margin-top:16px;border-top:1px solid #e6ebe6;padding-top:12px}
-.info summary {cursor:pointer;font-weight:650;list-style:none}
-.info summary::after {content:"+";float:right;color:#bd4920}
-.info details[open] summary::after {content:"−"}
+.pet-link {display:block;text-decoration:none}
+.pet-link:focus-visible {outline:4px solid #185b49;outline-offset:-5px}
+.pet-link h3 {overflow-wrap:anywhere}
+.visit {display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:16px;border-top:1px solid #e6ebe6;padding-top:12px}
+.visit b,.preview strong {color:#ac4220}
+img.photo {width:100%;object-fit:cover;display:block;background:none}
+.photo.eksik {display:grid;place-items:center;background:#e4f0e7;text-align:center}
+.preview {padding-block:36px 60px}
+.preview-grid {display:grid;grid-template-columns:2fr 3fr;gap:5%;align-items:center;margin-top:24px}
+.preview-grid .photo {border-radius:24px}
+.preview-grid section {min-width:0;overflow-wrap:anywhere}
+.preview-grid h1 {font: bold clamp(32px,5vw,56px)/1.15 Georgia,serif;margin:10px 0}
+.action {display:inline-block;padding:12px 22px;background:#185b49;border-radius:24px;text-decoration:none;color:white}
+.action:hover {background:#123f35;color:white}
+@media(max-width:950px) {
+    .preview-grid {grid-template-columns:1fr;gap:24px}
+    .preview-grid .photo {width:min(100%,420px);margin:auto}
+}
 #surec {background:#e4f0e7;border-radius:24px;padding:clamp(22px,4vw,52px);margin:50px 0}
 #surec ol {padding-left:22px;margin-bottom:0}
 #surec li {margin-top:10px}

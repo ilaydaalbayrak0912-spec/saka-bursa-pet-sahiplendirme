@@ -1,6 +1,16 @@
 <?php
-$ilanlar = require __DIR__ . '/../app/views/anasayfa-ornek.php';
-$filtreler = ['tur' => ['Tüm türler','Kedi','Köpek'], 'cinsiyet' => ['Tüm cinsiyetler','Dişi','Erkek']];
+require_once __DIR__.'/../app/katalog.php';
+try {
+    $ilanlar = sakaKatalog();
+} catch (Throwable $e) {
+    sakaHata(503, 'İlanlara şu anda ulaşılamıyor.');
+}
+foreach ($ilanlar as &$kayit) {
+    $kayit['tur'] = turAdi($kayit['tur']);
+    $kayit['cinsiyet'] = cinsiyetAdi($kayit['cinsiyet']);
+}
+unset($kayit);
+$filtreler = ['tur' => ['Tüm türler','Kedi','Köpek','Kuş','Diğer'], 'cinsiyet' => ['Tüm cinsiyetler','Dişi','Erkek']];
 $secim = [];
 foreach ($filtreler as $alan => $liste) {
     $deger = $_GET[$alan] ?? '';
@@ -10,18 +20,15 @@ $sonuc = array_filter($ilanlar, function ($ilan) use ($secim) {
     foreach ($secim as $alan => $deger) {
         if ($deger !== '' && $ilan[$alan] !== $deger) return false;
     }
-    return $ilan['durum'] === 'Yuva arıyor';
+    return true;
 });
-function metin($s) {
-    return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-}
 require __DIR__ . '/../app/views/header.php';
 ?>
 <main class="wrap home">
     <div class="intro">
         <strong>BURSA · SAHİPLENDİRME</strong>
         <h1>Bir dost, <em>bir yuva.</em></h1>
-        <p>Bursa’daki barınaklarda yuva bekleyen kediler ve köpeklerle tanış.</p>
+        <p>Bursa’da yuva bekleyen dostlarla tanış.</p>
     </div>
     <section id="ilanlar">
         <div class="tools">
@@ -42,16 +49,14 @@ require __DIR__ . '/../app/views/header.php';
         <div class="pets">
             <?php foreach ($sonuc as $ilan): ?>
             <article>
-                <div aria-hidden="true" class="photo p<?= (int)$ilan['resim'] ?>"></div>
-                <div class="info">
-                    <h3><?= metin($ilan['isim']) ?></h3>
-                    <span><?= metin($ilan['tur'].' · '.$ilan['cinsiyet'].' · '.$ilan['yas']) ?></span>
-                    <details>
-                        <summary>Tanışalım</summary>
-                        <p><?= metin($ilan['hikaye']) ?></p>
-                        <small><?= metin($ilan['bilgi']) ?></small>
-                    </details>
-                </div>
+                <a class="pet-link" href="detay.php?id=<?= (int)$ilan['id'] ?>">
+                    <?php sakaFoto($ilan); ?>
+                    <div class="info">
+                        <h3><?= metin($ilan['baslik']) ?></h3>
+                        <span><?= metin(implode(' · ', array_filter([$ilan['tur'], $ilan['cinsiyet'], $ilan['yas']]))) ?></span>
+                        <div class="visit"><?= metin($ilan['ilce'] ?: 'Bursa') ?> <b>Tanış →</b></div>
+                    </div>
+                </a>
             </article>
             <?php endforeach ?>
         </div>
