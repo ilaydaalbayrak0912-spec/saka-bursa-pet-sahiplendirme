@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+config.local.php
+database.local.php
+config/database.php
+*.pem
+*.key
+*.log
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
