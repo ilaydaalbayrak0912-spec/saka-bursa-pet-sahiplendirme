@@ -28,3 +28,6 @@ Belediye barınağındaki hayvanların yuva bulmasını kolaylaştırmak için b
 - Mama, veteriner ve aşı masraflarını hesaplayın.
 - Günlük ilgi, oyun ve yürüyüş için vaktiniz olmalı.
 - Tatil ve taşınma durumlarını önceden planlayın.
+
+## Ana sayfa tanıtım metni
+Yeni aile üyenizle tanışın. Barınağımızda yuva bekleyen kedi ve köpekleri inceleyin, size uygun dostu seçin ve başvurunuzu birkaç dakikada iletin. Sahiplenmek ücretsizdir.
