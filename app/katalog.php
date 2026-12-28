@@ -53,25 +53,52 @@ function sakaKatalog(?int $id = null): array
     return $liste;
 }
 
-function sakaFoto(array $ilan): void
+// Yüklenmiş ilan fotoğrafı varsa her zaman ona öncelik ver.
+function sakaFotograflar(array $ilan): array
 {
-    $ad = $ilan['baslik'];
-    $dosya = $ilan['fotograf'] ?? '';
-    if (preg_match('~^(?:assets/images/(?:hayvanlar/)?)?[a-zA-Z0-9_-]+[.](?:jpe?g|png|webp)$~iD', $dosya)) {
-        $yol = str_contains($dosya, '/') ? $dosya : 'assets/images/hayvanlar/'.$dosya;
-        if (is_file(__DIR__.'/../public/'.$yol)) {
-            echo '<img class="photo" src="'.metin($yol).'" alt="'.metin($ad).'">';
-            return;
+    $dosya = trim($ilan['fotograf'] ?? '');
+    $klasor = 'assets/images/';
+    if ($dosya !== '') {
+        if (!preg_match('~^(?:assets/images/(?:hayvanlar/)?)?[a-zA-Z0-9_-]+[.](?:jpe?g|png|webp)$~iD', $dosya)) {
+            return [];
         }
+        $adaylar = str_contains($dosya, '/') ? [$dosya] : [$klasor.$dosya, $klasor.'hayvanlar/'.$dosya];
+        foreach ($adaylar as $yol) {
+            if (is_file(__DIR__.'/../public/'.$yol)) return [$yol];
+        }
+        return [];
     }
-    // İlk on örneğin görsel sırası, veritabanı kimliğinden bağımsızdır.
-    $resimler = ['Boncuk'=>5,'Şans'=>6,'Duman'=>3,'Fındık'=>4,'Pamuk'=>7,
-                 'Karamel'=>2,'Zeytin'=>8,'Paşa'=>9,'Limon'=>1,'Bulut'=>10];
-    if (!$dosya && isset($resimler[$ad])) {
-        echo '<div class="photo p'.$resimler[$ad].'" role="img" aria-label="'.metin($ad).' için temsili görsel"></div>';
-    } else {
+    $ornekler = ['Boncuk'=>'boncuk','Şans'=>'sans','Duman'=>'duman','Fındık'=>'findik',
+        'Pamuk'=>'pamuk','Karamel'=>'karamel','Zeytin'=>'zeytin','Paşa'=>'pasa','Limon'=>'limon','Bulut'=>'bulut'];
+    $ad = $ornekler[$ilan['baslik']] ?? null;
+    if (!$ad) return [];
+    $yollar = [$klasor.$ad.'.jpg', $klasor.$ad.'-2.jpg'];
+    return array_values(array_filter($yollar, fn($yol) => is_file(__DIR__.'/../public/'.$yol)));
+}
+
+function sakaFoto(array $ilan, bool $galeri = false): void
+{
+    $resimler = sakaFotograflar($ilan);
+    if (!$resimler) {
         echo '<div class="photo eksik">Fotoğraf bekleniyor</div>';
+        return;
     }
+    $ad = metin($ilan['baslik']);
+    if (!$galeri || count($resimler) === 1) {
+        echo '<img loading="lazy" class="photo" src="'.metin($resimler[0]).'" alt="'.$ad.'">';
+        return;
+    }
+    ?>
+    <div class="galeri" role="group" aria-label="<?= $ad ?> fotoğrafları">
+        <?php foreach ($resimler as $i => $yol): ?>
+            <input type="radio" name="kare" id="kare-<?= $i ?>" <?= $i === 0 ? 'checked' : '' ?>>
+            <img class="photo" src="<?= metin($yol) ?>" alt="<?= $ad ?> · <?= $i + 1 ?>. fotoğraf">
+            <label for="kare-<?= $i ?>" aria-label="<?= $i + 1 ?>. fotoğrafı göster">
+                <img src="<?= metin($yol) ?>" alt="">
+            </label>
+        <?php endforeach ?>
+    </div>
+    <?php
 }
 
 function sakaHata(int $kod, string $mesaj): void
