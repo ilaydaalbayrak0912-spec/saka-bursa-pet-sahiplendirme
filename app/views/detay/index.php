@@ -44,7 +44,7 @@ if (is_file($imgBaseDir . $foto2) && $foto2 !== $foto1) {
 
 <section class="detay-kapsayici">
     <div class="detay-galeri">
-        <img id="anaFoto" class="ana-foto" src="<?= $esc($fotograflar[0]) ?>" alt="<?= $esc($ilan['baslik']) ?>">
+        <img id="anaFoto" class="ana-foto" src="<?= $esc($fotograflar[0]) ?>" alt="<?= $esc($ilan['baslik']) ?>" style="width:100%; max-width:450px; height:350px; object-fit:cover; border-radius:12px; display:block;">
 
         <?php if (count($fotograflar) > 1): ?>
             <div class="kucuk-fotolar" style="display:flex; gap:10px; margin-top:12px;">
