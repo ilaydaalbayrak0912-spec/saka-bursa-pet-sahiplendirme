@@ -3,7 +3,7 @@ require __DIR__.'/../app/oturum.php';
 require __DIR__.'/../app/katalog.php';
 $baslik = 'Başvuru takibi';
 $yeni = $_SESSION['yeni_kod'] ?? '';
-unset($_SESSION['yeni_kod']);
+
 $kod = $yeni;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     istekKontrol();
@@ -11,11 +11,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 $kayit = null;
 if ($kod !== '') {
-    $q = sakaDb()->prepare('SELECT b.durum,i.baslik FROM basvuru_takip t
+    try {
+        $q = sakaDb()->prepare('SELECT b.durum,i.baslik FROM basvuru_takip t
         JOIN basvurular b ON t.basvuru_id=b.id JOIN ilanlar i ON i.id=b.ilan_id WHERE t.kod_ozeti=?');
-    $q->execute([hash('sha256',$kod)]);
-    $kayit = $q->fetch();
+        $q->execute([hash('sha256',$kod)]);
+        $kayit = $q->fetch();
+    } catch (Throwable $e) {
+        sakaHata(503, 'Takip bilgilerine şu anda ulaşılamıyor. Lütfen tekrar deneyin.');
+    }
 }
+unset($_SESSION['yeni_kod']);
 $mesaj = [
     'beklemede'=>'Başvurunuz bize ulaştı. Barınak ekibi inceliyor.',
     'onaylandi'=>'Onaylandı! Teslim için sizinle iletişime geçeceğiz.',

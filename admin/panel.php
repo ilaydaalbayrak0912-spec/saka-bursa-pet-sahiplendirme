@@ -160,6 +160,20 @@ unset($_SESSION['flash']);
     .alert-err { background: #fee2e2; color: #991b1b; }
   .row-2 {max-width:100%} .btn {min-height:36px} td {overflow-wrap:anywhere;min-width:100px}
     @media(max-width:700px){.stats {grid-template-columns:1fr 1fr} nav {flex-wrap:wrap} .card {padding:14px}}
+    @media(max-width:760px) {
+      .table-wrap {background:transparent;box-shadow:none}
+      table,tbody,tr,td {display:block}
+      thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+      tr {background:white;border-radius:10px;margin-bottom:16px;border:1px solid #dce5e1}
+      td {padding:8px 12px}
+      td[data-alan]::before {content:attr(data-alan);display:block;color:#475569;font-size:12px;font-weight:600}
+      td:last-child {display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:0}
+      td:last-child form {margin:0!important}
+      td .btn {min-height:42px}
+      .row-2 label {min-width:0}
+      .stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+      .stat {padding:12px;overflow-wrap:anywhere}
+    }
   </style>
 </head>
 <body>
@@ -212,20 +226,20 @@ unset($_SESSION['flash']);
           <?php else: ?>
             <?php foreach ($basvurular as $b): ?>
               <tr>
-                <td><strong><?= e($b['ilan_baslik']) ?></strong></td>
-                <td>
+                <td data-alan="İlan"><strong><?= e($b['ilan_baslik']) ?></strong></td>
+                <td data-alan="Başvuran">
                   <strong><?= e($b['ad_soyad']) ?></strong><br>
                   <?= e($b['telefon']) ?><br>
                   <?= e($b['eposta']) ?><br>
                   İlçe: <?= e($b['ilce']) ?>
                 </td>
-                <td>
+                <td data-alan="Ev ve deneyim">
                   Ev: <?= e($b['ev_tipi']) ?><br>
                   Çocuk/Hayvan: <?= e($b['evde_cocuk_hayvan']) ?><br>
                   Deneyim: <?= e($b['deneyim']) ?>
                 </td>
-                <td><?= nl2br(e($b['gerekce'])) ?></td>
-                <td><span class="badge <?= e($b['durum']) ?>"><?= e($durumEtiketleri[$b['durum']] ?? $b['durum']) ?></span></td>
+                <td data-alan="Gerekçe"><?= nl2br(e($b['gerekce'])) ?></td>
+                <td data-alan="Durum"><span class="badge <?= e($b['durum']) ?>"><?= e($durumEtiketleri[$b['durum']] ?? $b['durum']) ?></span></td>
                 <td>
                   <?php if ($b['durum'] === 'beklemede' && $b['ilan_durum'] === 'aktif'): ?>
                     <form method="POST" style="margin-bottom: 6px;" onsubmit="return confirm('Bu başvuruyu onaylayınca ilan sahiplendirildi olur ve diğer bekleyen başvurular kapanır. Emin misiniz?');">
@@ -261,10 +275,10 @@ unset($_SESSION['flash']);
         <tbody>
           <?php foreach ($ilanlar as $i): ?>
             <tr>
-              <td><strong><?= e($i['baslik']) ?></strong></td>
-              <td><?= e(ucfirst($i['tur']) . ($i['cins'] ? ' · ' . $i['cins'] : '') . ($i['yas'] ? ' · ' . $i['yas'] : '') . ' · ' . $i['cinsiyet']) ?></td>
-              <td><?= e($i['ilce']) ?></td>
-              <td><span class="badge <?= e($i['durum']) ?>"><?= e($i['durum']) ?></span></td>
+              <td data-alan="Başlık"><strong><?= e($i['baslik']) ?></strong></td>
+              <td data-alan="Bilgi"><?= e(turAdi($i['tur']) . ($i['cins'] ? ' · ' . $i['cins'] : '') . ($i['yas'] ? ' · ' . $i['yas'] : '') . ' · ' . cinsiyetAdi($i['cinsiyet'])) ?></td>
+              <td data-alan="İlçe"><?= e($i['ilce']) ?></td>
+              <td data-alan="Durum"><span class="badge <?= e($i['durum']) ?>"><?= e(['aktif'=>'Aktif','sahiplendirildi'=>'Sahiplendirildi','pasif'=>'Pasif'][$i['durum']]) ?></span></td>
               <td>
                 <?php if ($i['durum'] !== 'sahiplendirildi'): ?>
                 <a href="?duzenle=<?= (int)$i['id'] ?>#ekle">Düzenle</a>

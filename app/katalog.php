@@ -67,7 +67,9 @@ function sakaFotograflar(array $ilan): array
         }
         $adaylar = str_contains($dosya, '/') ? [$dosya] : [$klasor.$dosya, $klasor.'hayvanlar/'.$dosya];
         foreach ($adaylar as $yol) {
-            if (is_file(__DIR__.'/../public/'.$yol)) return [$yol];
+            if (!is_file(__DIR__.'/../public/'.$yol)) continue;
+            $ikinci = preg_replace('/\.jpg$/i', '-2.jpg', $yol);
+            return $ikinci !== $yol && is_file(__DIR__.'/../public/'.$ikinci) ? [$yol, $ikinci] : [$yol];
         }
         return [];
     }

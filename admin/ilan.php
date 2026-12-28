@@ -1,12 +1,34 @@
 <?php
+// Sadece bu panelin ürettiği ve artık kullanılmayan yüklemeleri temizle.
+function eskiFotografiTemizle(PDO $db, ?string $ad): void
+{
+    if (!$ad || !preg_match('/^[a-f0-9]{32}\.(jpg|png|webp)$/D', $ad)) return;
+    try {
+        $q = $db->prepare('SELECT 1 FROM ilanlar WHERE fotograf=? LIMIT 1');
+        $q->execute([$ad]);
+        $yol = __DIR__.'/../storage/'.$ad;
+        if (!$q->fetchColumn() && is_file($yol) && !@unlink($yol)) {
+            error_log('Eski ilan fotoğrafı silinemedi.');
+        }
+    } catch (PDOException $e) {
+        error_log('Eski ilan fotoğrafının kullanımı kontrol edilemedi.');
+    }
+}
+
 function ilanIslemi(PDO $db, string $islem): string
 {
     $id = filter_var(sakaPost('ilan_id'), FILTER_VALIDATE_INT);
     if ($islem === 'ilan_sil') {
+        $db->beginTransaction();
+        $q = $db->prepare('SELECT fotograf FROM ilanlar WHERE id=? FOR UPDATE');
+        $q->execute([$id]);
+        $onceki = $q->fetchColumn();
         $q = $db->prepare("DELETE FROM ilanlar WHERE id=? AND durum <> 'sahiplendirildi'
             AND NOT EXISTS (SELECT 1 FROM basvurular WHERE ilan_id=?)");
         $q->execute([$id,$id]);
         if (!$q->rowCount()) throw new DomainException('Başvurusu olan veya sahiplendirilen ilan silinemez.');
+        $db->commit();
+        eskiFotografiTemizle($db, $onceki ?: null);
         return 'İlan silindi.';
     }
     if (!in_array($islem,['ilan_ekle','ilan_duzenle'],true)) throw new DomainException('Geçersiz işlem.');
@@ -28,6 +50,10 @@ function ilanIslemi(PDO $db, string $islem): string
         $eski = $q->fetch();
         if (!$eski || $eski['durum']==='sahiplendirildi') throw new DomainException('Bu ilan değiştirilemez.');
         $foto = $eski['fotograf'];
+        // Örnek fotoğraflar başlangıçta hayvanın adına göre bulunur.
+        if (!$foto && $eski['baslik'] !== $v['baslik']) {
+            $foto = sakaFotograflar($eski)[0] ?? null;
+        }
     }
     $f = $_FILES['fotograf'] ?? null;
     if ($f && $f['error'] !== UPLOAD_ERR_NO_FILE) {
@@ -54,5 +80,8 @@ function ilanIslemi(PDO $db, string $islem): string
             ->execute([...$degerler,$id]);
     }
     $db->commit();
+    if (isset($eski) && $eski['fotograf'] !== $foto) {
+        eskiFotografiTemizle($db, $eski['fotograf']);
+    }
     return $islem === 'ilan_ekle' ? 'İlan yayınlandı.' : 'İlan güncellendi.';
 }
