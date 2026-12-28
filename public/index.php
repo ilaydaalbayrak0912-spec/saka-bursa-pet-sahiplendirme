@@ -1,5 +1,8 @@
 <?php
 require_once __DIR__.'/../app/katalog.php';
+require_once __DIR__.'/../app/icerik.php';
+$metinler = sakaBolumler('site-metinleri');
+$barinak = sakaAlanlar(sakaBolumler('barinak-bilgileri')[''] ?? []);
 try {
     $ilanlar = sakaKatalog();
 } catch (Throwable $e) {
@@ -53,7 +56,7 @@ require __DIR__ . '/../app/views/header.php';
         <div class="welcome-copy">
             <strong>BURSA · SAHİPLENDİRME</strong>
             <h1>Bir dost,<br><em>bir yuva.</em></h1>
-            <p>Bursa’da yuva bekleyen dostlarla tanış.</p>
+            <p><?= metin($metinler['Ana sayfa sloganları'][1] ?? 'Bursa’da yuva bekleyen dostlarla tanış.') ?></p>
             <a class="action" href="#ilanlar">İlanları keşfet <span aria-hidden="true">↓</span></a>
         </div>
         <div class="welcome-art" aria-hidden="true">
@@ -85,7 +88,7 @@ require __DIR__ . '/../app/views/header.php';
 
             </form>
         </div>
-        <p class="notice">Örnek ilanlar · Görseller temsilidir. Başvurular henüz açılmadı.</p>
+        <p class="notice">Örnek ilanlar · Görseller yapay zekâyla oluşturulmuştur. Başvurular henüz açılmadı.</p>
         <div class="pets">
             <?php foreach ($sonuc as $ilan): ?>
             <article>
@@ -108,10 +111,40 @@ require __DIR__ . '/../app/views/header.php';
     <section id="surec">
         <h2>Nasıl sahiplenirim?</h2>
         <ol>
-            <li>Yaşam düzenine uygun bir dost seç.</li>
-            <li>Başvurular açıldığında ilan sayfasındaki formu doldur.</li>
-            <li>Barınak ekibi başvurunu inceler. Onaylanırsa teslim için seninle iletişime geçer.</li>
+            <?php foreach ($metinler['Nasıl sahiplenebilirim?'] ?? [] as $adim): ?>
+                <li><?= metin($adim) ?></li>
+            <?php endforeach ?>
         </ol>
+        <details>
+            <summary>Sahiplenmeden önce nelere dikkat etmeliyim?</summary>
+            <ul>
+                <?php foreach ($metinler['Sahiplenmeden önce dikkat edilmesi gerekenler'] ?? [] as $madde): ?>
+                    <li><?= metin($madde) ?></li>
+                <?php endforeach ?>
+            </ul>
+        </details>
+        <p class="notice">Bu örnek projede başvuru formu yalnızca önizleme için açıktır.</p>
     </section>
+    <div class="bilgi-grid">
+        <section id="hakkimizda">
+            <h2>Hakkımızda</h2>
+            <p><?= metin($metinler['Hakkımızda'][0] ?? '') ?></p>
+            <aside>
+                <strong><?= metin($barinak['Barınak adı'] ?? 'Saka') ?></strong>
+                <p><?= metin($barinak['Adres'] ?? '') ?> · <?= metin($barinak['Ziyaret saatleri'] ?? '') ?></p>
+                <small>Örnek barınak bilgileri · Üniversite dönem projesi</small>
+            </aside>
+        </section>
+        <section id="sorular">
+            <h2>Sıkça sorulan sorular</h2>
+            <?php foreach ($metinler['Sıkça sorulan sorular'] ?? [] as $satir):
+                if (!preg_match('/^\*\*(.+?)\*\*\s*(.+)$/u', $satir, $eslesme)) continue; ?>
+                <details>
+                    <summary><?= metin($eslesme[1]) ?></summary>
+                    <p><?= metin($eslesme[2]) ?></p>
+                </details>
+            <?php endforeach ?>
+        </section>
+    </div>
 </main>
 <?php require __DIR__ . '/../app/views/footer.php'; ?>

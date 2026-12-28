@@ -60,14 +60,7 @@ a:hover,summary:hover {color:#ac4220}
 .notice {font-size:14px;color:#596960;margin:10px 0 20px}
 .pets {display:grid;grid-template-columns:repeat(4,1fr);gap:22px;align-items:start}
 .pets article {overflow:hidden;border-radius:24px;background:white;border:1px solid #e2e5db}
-.photo {aspect-ratio:1;background-image:url(../images/saka-demo2.png);background-size:303% auto}
-.p1,.p2,.p3,.p4 {background-image:url(../images/saka-demo.png);background-size:202% auto}
-.p1,.p5 {background-position:0 0}
-.p2,.p7 {background-position:100% 0}
-.p3,.p8 {background-position:0 100%}
-.p4,.p10 {background-position:100% 100%}
-.p6 {background-position:50% 0}
-.p9 {background-position:50% 100%}
+.photo {aspect-ratio:1}
 .info {padding:20px}
 .info h3 {font-size:26px;margin-bottom:6px}
 .info span,.info small {color:#52685f}
@@ -112,3 +105,29 @@ footer.bar {font-size:14px;border-top:1px solid #dedfd4;border-bottom:none}
     .pets {grid-template-columns:1fr}
 }
 .saka-detay-gorsel .photo,.saka-form-hayvan-foto .photo {width:100%;height:100%}
+.galeri {position:relative;width:100%;height:100%;display:flex;align-items:end;justify-content:center;gap:10px;padding:14px}
+.galeri input {position:absolute;opacity:0;width:1px;height:1px}
+.galeri .photo {position:absolute;inset:0;visibility:hidden}
+.galeri input:checked + .photo {visibility:visible}
+.galeri label {position:relative;z-index:1;width:64px;height:64px;border:3px solid white;border-radius:14px;overflow:hidden;cursor:pointer;box-shadow:0 2px 8px #0004}
+.galeri input:checked + img + label {border-color:#ff995d}
+.galeri input:focus-visible + img + label {outline:3px solid #153f37;outline-offset:2px}
+.galeri label img {width:100%;height:100%;object-fit:cover}
+.bilgi-grid {display:grid;grid-template-columns:2fr 3fr;gap:7%;margin:48px 0}
+.bilgi-grid h2 {margin-bottom:22px}
+.bilgi-grid aside {background:#ffedda;padding:22px;border-radius:20px}
+.bilgi-grid aside p {margin:5px 0}
+.bilgi-grid summary {cursor:pointer;font-weight:600;padding:15px 0}
+.bilgi-grid details {border-bottom:1px solid #dedfd4}
+.bilgi-grid details p {margin-top:0}
+.aydinlatma {max-width:760px;margin:42px auto;overflow-wrap:anywhere}
+.aydinlatma h2 {font-size:20px;margin-bottom:0}
+.aydinlatma p {margin-top:6px}
+@media(max-width:800px){
+    .bilgi-grid {grid-template-columns:1fr;gap:30px}
+    .bar,.bar nav {flex-wrap:wrap;gap:12px}
+    .bar nav {font-size:14px}
+}
+@media(max-width:520px){
+    .bar nav {width:100%;display:grid;grid-template-columns:auto 1fr;gap:8px 22px}
+}

@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__.'/../../icerik.php';
+$profil = empty($ilan['fotograf']) ? sakaBolumler('hayvanlar')[$ilan['baslik']] ?? [] : [];
+$bilgiler = sakaAlanlar($profil);
 $turText = turAdi($ilan['tur']);
 $cinsiyetText = cinsiyetAdi($ilan['cinsiyet']);
 $cinsText = $ilan['cins'] ?: 'Belirtilmedi';
@@ -11,7 +14,7 @@ $durum = $ilan['durum'];
 
     <section class="saka-detay-kart" aria-label="Hayvan detay bilgileri">
         <div class="saka-detay-gorsel">
-            <?php sakaFoto($ilan); ?>
+            <?php sakaFoto($ilan, true); ?>
         </div>
 
         <div class="saka-detay-bilgi">
@@ -69,8 +72,18 @@ $durum = $ilan['durum'];
 
     <section class="saka-detay-aciklama">
         <h2 class="saka-detay-bolum-baslik"><?php echo htmlspecialchars($ilan['baslik']); ?> hakkında</h2>
-        <p class="saka-detay-metin">
-            <?php echo !empty($ilan['aciklama']) ? nl2br(htmlspecialchars($ilan['aciklama'])) : 'Bu ilan için henüz açıklama eklenmedi.'; ?>
-        </p>
+        <p class="saka-detay-metin"><?= nl2br(metin($ilan['aciklama'])) ?></p>
+        <?php if (isset($bilgiler['Karakter'])): ?>
+            <details>
+                <summary>Karakter ve bakım bilgileri</summary>
+                <p><?= metin($profil[array_key_last($profil)]) ?></p>
+                <ul>
+                    <?php foreach (['Karakter','Aşı','Kısırlaştırma','Özel bakım ihtiyacı'] as $alan):
+                        if (($bilgiler[$alan] ?? 'Belirtilmedi') === 'Belirtilmedi') continue; ?>
+                        <li><strong><?= metin($alan) ?></strong> · <?= metin($bilgiler[$alan]) ?></li>
+                    <?php endforeach ?>
+                </ul>
+            </details>
+        <?php endif ?>
     </section>
 </main>
