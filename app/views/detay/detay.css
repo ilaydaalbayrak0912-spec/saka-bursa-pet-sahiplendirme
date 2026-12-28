@@ -1,0 +1,31 @@
+/* Büyük ana fotoğraf */
+.ana-foto {
+    width: 100%;
+    max-width: 500px;
+    height: 380px;
+    object-fit: cover;
+    border-radius: 12px;
+    display: block;
+    margin-bottom: 12px;
+}
+
+/* Altındaki küçük önizleme fotoğrafları */
+.kucuk-fotolar {
+    display: flex;
+    gap: 10px;
+}
+
+.kucuk-foto {
+    width: 90px;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.kucuk-foto:hover {
+    border-color: #ff7a00;
+    transform: scale(1.05);
+}
