@@ -2,25 +2,56 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../database.php';
 
+$hata = '';
+$baslik = '';
+$tur = 'kedi';
+$cins = '';
+$yas = '';
+$cinsiyet = 'bilinmiyor';
+$ilce = '';
+$aciklama = '';
+$durum = 'aktif';
+$fotograf = '';
+
+$gecerliTurler = ['kedi', 'kopek', 'kus', 'diger'];
+$gecerliCinsiyetler = ['bilinmiyor', 'disi', 'erkek'];
+$gecerliDurumlar = ['aktif', 'sahiplendirildi', 'pasif'];
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $pdo = sakaDb();
     $baslik = trim($_POST['baslik'] ?? '');
     $tur = $_POST['tur'] ?? 'kedi';
-    $cins = trim($_POST['cins'] ?? '') ?: null;
-    $yas = trim($_POST['yas'] ?? '') ?: null;
+    $cins = trim($_POST['cins'] ?? '');
+    $yas = trim($_POST['yas'] ?? '');
     $cinsiyet = $_POST['cinsiyet'] ?? 'bilinmiyor';
     $ilce = trim($_POST['ilce'] ?? '');
     $aciklama = trim($_POST['aciklama'] ?? '');
     $durum = $_POST['durum'] ?? 'aktif';
-    $fotograf = trim($_POST['fotograf'] ?? '') ?: null;
+    $fotograf = trim($_POST['fotograf'] ?? '');
 
-    $sql = "INSERT INTO ilanlar (baslik, tur, cins, yas, cinsiyet, ilce, aciklama, fotograf, durum)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([$baslik, $tur, $cins, $yas, $cinsiyet, $ilce, $aciklama, $fotograf, $durum]);
+    if ($baslik === '' || $ilce === '' || $aciklama === '') {
+        $hata = 'Başlık, ilçe ve açıklama alanları zorunludur.';
+    } elseif (!in_array($tur, $gecerliTurler, true) || !in_array($cinsiyet, $gecerliCinsiyetler, true) || !in_array($durum, $gecerliDurumlar, true)) {
+        $hata = 'Geçersiz tür, cinsiyet veya durum değeri seçildi.';
+    } else {
+        $pdo = sakaDb();
+        $sql = "INSERT INTO ilanlar (baslik, tur, cins, yas, cinsiyet, ilce, aciklama, fotograf, durum)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([
+            $baslik,
+            $tur,
+            $cins !== '' ? $cins : null,
+            $yas !== '' ? $yas : null,
+            $cinsiyet,
+            $ilce,
+            $aciklama,
+            $fotograf !== '' ? $fotograf : null,
+            $durum
+        ]);
 
-    header("Location: listele.php");
-    exit;
+        header("Location: listele.php");
+        exit;
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -31,54 +62,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
     <h1>Yeni İlan Ekle</h1>
+
+    <?php if ($hata !== ''): ?>
+        <p style="color: red; font-weight: bold;"><?= htmlspecialchars($hata) ?></p>
+    <?php endif; ?>
+
     <form method="POST">
         <p>
             <label>Başlık:</label><br>
-            <input type="text" name="baslik" required>
+            <input type="text" name="baslik" value="<?= htmlspecialchars($baslik) ?>" required>
         </p>
         <p>
             <label>Tür:</label><br>
             <select name="tur" required>
-                <option value="kedi">Kedi</option>
-                <option value="kopek">Köpek</option>
-                <option value="kus">Kuş</option>
-                <option value="diger">Diğer</option>
+                <option value="kedi" <?= $tur === 'kedi' ? 'selected' : '' ?>>Kedi</option>
+                <option value="kopek" <?= $tur === 'kopek' ? 'selected' : '' ?>>Köpek</option>
+                <option value="kus" <?= $tur === 'kus' ? 'selected' : '' ?>>Kuş</option>
+                <option value="diger" <?= $tur === 'diger' ? 'selected' : '' ?>>Diğer</option>
             </select>
         </p>
         <p>
             <label>Cins:</label><br>
-            <input type="text" name="cins">
+            <input type="text" name="cins" value="<?= htmlspecialchars($cins) ?>">
         </p>
         <p>
             <label>Yaş:</label><br>
-            <input type="text" name="yas">
+            <input type="text" name="yas" value="<?= htmlspecialchars($yas) ?>">
         </p>
         <p>
             <label>Cinsiyet:</label><br>
             <select name="cinsiyet">
-                <option value="bilinmiyor">Bilinmiyor</option>
-                <option value="disi">Dişi</option>
-                <option value="erkek">Erkek</option>
+                <option value="bilinmiyor" <?= $cinsiyet === 'bilinmiyor' ? 'selected' : '' ?>>Bilinmiyor</option>
+                <option value="disi" <?= $cinsiyet === 'disi' ? 'selected' : '' ?>>Dişi</option>
+                <option value="erkek" <?= $cinsiyet === 'erkek' ? 'selected' : '' ?>>Erkek</option>
             </select>
         </p>
         <p>
             <label>İlçe:</label><br>
-            <input type="text" name="ilce" required>
+            <input type="text" name="ilce" value="<?= htmlspecialchars($ilce) ?>" required>
         </p>
         <p>
             <label>Açıklama:</label><br>
-            <textarea name="aciklama" rows="5" required></textarea>
+            <textarea name="aciklama" rows="5" required><?= htmlspecialchars($aciklama) ?></textarea>
         </p>
         <p>
             <label>Fotoğraf URL:</label><br>
-            <input type="text" name="fotograf">
+            <input type="text" name="fotograf" value="<?= htmlspecialchars($fotograf) ?>">
         </p>
         <p>
             <label>Durum:</label><br>
             <select name="durum">
-                <option value="aktif">Aktif</option>
-                <option value="sahiplendirildi">Sahiplendirildi</option>
-                <option value="pasif">Pasif</option>
+                <option value="aktif" <?= $durum === 'aktif' ? 'selected' : '' ?>>Aktif</option>
+                <option value="sahiplendirildi" <?= $durum === 'sahiplendirildi' ? 'selected' : '' ?>>Sahiplendirildi</option>
+                <option value="pasif" <?= $durum === 'pasif' ? 'selected' : '' ?>>Pasif</option>
             </select>
         </p>
         <button type="submit">Kaydet</button>
