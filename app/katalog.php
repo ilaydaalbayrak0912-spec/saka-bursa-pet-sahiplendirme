@@ -58,6 +58,9 @@ function sakaFotograflar(array $ilan): array
 {
     $dosya = trim($ilan['fotograf'] ?? '');
     $klasor = 'assets/images/';
+    if (preg_match('/^[a-f0-9]{32}\.(jpg|png|webp)$/D',$dosya) && is_file(__DIR__.'/../storage/'.$dosya)) {
+        return ['foto.php?ad='.$dosya];
+    }
     if ($dosya !== '') {
         if (!preg_match('~^(?:assets/images/(?:hayvanlar/)?)?[a-zA-Z0-9_-]+[.](?:jpe?g|png|webp)$~iD', $dosya)) {
             return [];

@@ -1,38 +1,17 @@
 <?php
-session_start();
-
-$db = require __DIR__ . '/../config/database.local.php';
-$dsn = "mysql:host={$db['host']};port={$db['port']};dbname={$db['name']};charset=utf8mb4";
-$pdo = new PDO($dsn, $db['user'], $db['password'], [
-    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-]);
-
-function e($str): string {
-    return htmlspecialchars((string)$str, ENT_QUOTES, 'UTF-8');
-}
-
-if (empty($_SESSION['admin_id'])) {
-    header('Location: giris.php');
-    exit;
-}
-
-if (empty($_SESSION['admin_csrf'])) {
-    $_SESSION['admin_csrf'] = bin2hex(random_bytes(32));
-}
+require_once __DIR__.'/../app/oturum.php';
+require_once __DIR__.'/../app/katalog.php';
+require_once __DIR__.'/ilan.php';
+yoneticiGerekli();
+$pdo = sakaDb();
+function e($str): string { return metin((string)$str); }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (empty($_POST['csrf_token']) || !hash_equals($_SESSION['admin_csrf'], $_POST['csrf_token'])) {
-        $_SESSION['flash'] = ['err', 'Güvenlik doğrulaması başarısız.'];
-        header('Location: panel.php');
-        exit;
-    }
-
-    $islem = $_POST['islem'] ?? '';
-
+    istekKontrol();
+    $islem = sakaPost('islem');
     try {
         if ($islem === 'reddet') {
-            $id = (int)($_POST['basvuru_id'] ?? 0);
+            $id = (int)sakaPost('basvuru_id');
             $stmt = $pdo->prepare("UPDATE basvurular SET durum = 'reddedildi' WHERE id = ? AND durum = 'beklemede'");
             $stmt->execute([$id]);
             $_SESSION['flash'] = $stmt->rowCount()
@@ -40,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 : ['err', 'Bu başvuru zaten işlenmiş.'];
 
         } elseif ($islem === 'onayla') {
-            $id = (int)($_POST['basvuru_id'] ?? 0);
+            $id = (int)sakaPost('basvuru_id');
             $pdo->beginTransaction();
 
             $stmt = $pdo->prepare("
@@ -74,44 +53,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ];
             }
 
-        } elseif ($islem === 'ilan_ekle') {
-            $baslik   = trim($_POST['baslik'] ?? '');
-            $tur      = $_POST['tur'] ?? '';
-            $cins     = trim($_POST['cins'] ?? '');
-            $yas      = trim($_POST['yas'] ?? '');
-            $cinsiyet = $_POST['cinsiyet'] ?? 'bilinmiyor';
-            $ilce     = trim($_POST['ilce'] ?? '');
-            $aciklama = trim($_POST['aciklama'] ?? '');
-
-            if (
-                $baslik === '' ||
-                !in_array($tur, ['kedi', 'kopek', 'kus', 'diger'], true) ||
-                !in_array($cinsiyet, ['disi', 'erkek', 'bilinmiyor'], true) ||
-                $ilce === '' ||
-                $aciklama === ''
-            ) {
-                $_SESSION['flash'] = ['err', 'Lütfen zorunlu ilan alanlarını doldurun.'];
-            } else {
-                $pdo->prepare("
-                    INSERT INTO ilanlar (baslik, tur, cins, yas, cinsiyet, ilce, aciklama, durum)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, 'aktif')
-                ")->execute([
-                    $baslik,
-                    $tur,
-                    $cins !== '' ? $cins : null,
-                    $yas !== '' ? $yas : null,
-                    $cinsiyet,
-                    $ilce,
-                    $aciklama
-                ]);
-                $_SESSION['flash'] = ['ok', $baslik . ' ilanı yayınlandı.'];
-            }
-
-        } elseif ($islem === 'ilan_sil') {
-            $id = (int)($_POST['ilan_id'] ?? 0);
-            $pdo->prepare("DELETE FROM ilanlar WHERE id = ?")->execute([$id]);
-            $_SESSION['flash'] = ['info', 'İlan silindi.'];
+        } else {
+            $_SESSION['flash'] = ['ok', ilanIslemi($pdo, $islem)];
         }
+    } catch (DomainException $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        $_SESSION['flash'] = ['err', $e->getMessage()];
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
@@ -119,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['flash'] = ['err', 'İşlem sırasında veritabanı hatası oluştu.'];
     }
 
-    header('Location: panel.php');
+    header('Location: panel.php', true, 303);
     exit;
 }
 
@@ -132,7 +79,7 @@ $durumEtiketleri = [
 ];
 
 $filtre = $_GET['durum'] ?? 'tumu';
-if (!array_key_exists($filtre, $durumEtiketleri)) {
+if (!is_string($filtre) || !array_key_exists($filtre, $durumEtiketleri)) {
     $filtre = 'tumu';
 }
 
@@ -174,8 +121,8 @@ unset($_SESSION['flash']);
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Yönetici Paneli - Saka Bursa</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #f4f6f8; margin: 0; color: #222; }
-    header { background: #1e293b; color: #fff; padding: 14px 20px; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #fffcf6; margin: 0; color: #222; }
+    header { background: #153f37; color: #fff; padding: 14px 20px; }
     .container { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
     .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
     .brand { color: #fff; text-decoration: none; font-weight: 700; font-size: 18px; }
@@ -190,7 +137,7 @@ unset($_SESSION['flash']);
     .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.05); margin-top: 24px; }
     .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .filters a { padding: 6px 12px; background: #e2e8f0; color: #1e293b; text-decoration: none; border-radius: 6px; font-size: 13px; }
-    .filters a.active { background: #2563eb; color: #fff; }
+    .filters a.active { background: #185b49; color: #fff; }
     .table-wrap { overflow-x: auto; background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td { padding: 12px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
@@ -201,7 +148,7 @@ unset($_SESSION['flash']);
     .badge.reddedildi { background: #fee2e2; color: #991b1b; }
     .badge.kapandi, .badge.pasif { background: #e2e8f0; color: #475569; }
     .btn { padding: 7px 12px; border: 0; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; color: #fff; }
-    .btn-primary { background: #2563eb; }
+    .btn-primary { background: #185b49; }
     .btn-success { background: #16a34a; }
     .btn-danger { background: #dc2626; }
     .row-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
@@ -211,6 +158,8 @@ unset($_SESSION['flash']);
     .alert-ok { background: #dcfce7; color: #166534; }
     .alert-info { background: #e0f2fe; color: #075985; }
     .alert-err { background: #fee2e2; color: #991b1b; }
+  .row-2 {max-width:100%} .btn {min-height:36px} td {overflow-wrap:anywhere;min-width:100px}
+    @media(max-width:700px){.stats {grid-template-columns:1fr 1fr} nav {flex-wrap:wrap} .card {padding:14px}}
   </style>
 </head>
 <body>
@@ -218,10 +167,10 @@ unset($_SESSION['flash']);
     <div class="container topbar">
       <a class="brand" href="panel.php">🐾 Saka Bursa Yönetici Paneli</a>
       <nav>
-        <a href="../app/ilanlar/listele.php">İlan Listesi</a>
-        <a href="../app/ilanlar/ekle.php">İlan Ekle</a>
+        <a href="#ilanlar">İlan Listesi</a>
+        <a href="panel.php#ekle">İlan Ekle</a>
         <a href="../index.php" target="_blank" rel="noopener">Siteyi Gör</a>
-        <a href="cikis.php">Çıkış (<?= e($_SESSION['admin_ad']) ?>)</a>
+        <form method="post" action="cikis.php"><input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf']) ?>"><button class="btn btn-danger">Çıkış · <?= e($_SESSION['admin_ad']) ?></button></form>
       </nav>
     </div>
   </header>
@@ -280,13 +229,13 @@ unset($_SESSION['flash']);
                 <td>
                   <?php if ($b['durum'] === 'beklemede' && $b['ilan_durum'] === 'aktif'): ?>
                     <form method="POST" style="margin-bottom: 6px;" onsubmit="return confirm('Bu başvuruyu onaylayınca ilan sahiplendirildi olur ve diğer bekleyen başvurular kapanır. Emin misiniz?');">
-                      <input type="hidden" name="csrf_token" value="<?= e($_SESSION['admin_csrf']) ?>">
+                      <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf']) ?>">
                       <input type="hidden" name="islem" value="onayla">
                       <input type="hidden" name="basvuru_id" value="<?= (int)$b['id'] ?>">
                       <button class="btn btn-success" type="submit">Onayla</button>
                     </form>
                     <form method="POST" onsubmit="return confirm('Başvuruyu reddetmek istediğinize emin misiniz?');">
-                      <input type="hidden" name="csrf_token" value="<?= e($_SESSION['admin_csrf']) ?>">
+                      <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf']) ?>">
                       <input type="hidden" name="islem" value="reddet">
                       <input type="hidden" name="basvuru_id" value="<?= (int)$b['id'] ?>">
                       <button class="btn btn-danger" type="submit">Reddet</button>
@@ -302,53 +251,8 @@ unset($_SESSION['flash']);
       </table>
     </div>
 
-    <div class="card">
-      <h2 style="margin-top: 0;">Yeni İlan Ekle</h2>
-      <form method="POST">
-        <input type="hidden" name="csrf_token" value="<?= e($_SESSION['admin_csrf']) ?>">
-        <input type="hidden" name="islem" value="ilan_ekle">
-        <div class="row-2">
-          <div>
-            <label>Hayvanın Adı / Başlık</label>
-            <input type="text" name="baslik" required maxlength="150" placeholder="Örn: Boncuk">
-          </div>
-          <div>
-            <label>Tür</label>
-            <select name="tur" required>
-              <option value="kedi">Kedi</option>
-              <option value="kopek">Köpek</option>
-              <option value="kus">Kuş</option>
-              <option value="diger">Diğer</option>
-            </select>
-          </div>
-          <div>
-            <label>Cinsiyet</label>
-            <select name="cinsiyet" required>
-              <option value="disi">Dişi</option>
-              <option value="erkek">Erkek</option>
-              <option value="bilinmiyor">Bilinmiyor</option>
-            </select>
-          </div>
-          <div>
-            <label>Cins / Irk</label>
-            <input type="text" name="cins" placeholder="Örn: Melez (tekir)">
-          </div>
-          <div>
-            <label>Yaş</label>
-            <input type="text" name="yas" placeholder="Örn: 1 yaş">
-          </div>
-          <div>
-            <label>İlçe</label>
-            <input type="text" name="ilce" required placeholder="Örn: Nilüfer">
-          </div>
-        </div>
-        <label>Açıklama</label>
-        <textarea name="aciklama" rows="3" required placeholder="Sağlık durumu, karakteri vb."></textarea>
-        <p><button class="btn btn-primary" type="submit">İlanı Yayınla</button></p>
-      </form>
-    </div>
-
-    <h2 style="margin-top: 28px;">Mevcut İlanlar (<?= count($ilanlar) ?>)</h2>
+    <?php require __DIR__.'/ilan-form.php'; ?>
+    <h2 id="ilanlar" style="margin-top: 28px;">Mevcut İlanlar (<?= count($ilanlar) ?>)</h2>
     <div class="table-wrap">
       <table>
         <thead>
@@ -362,12 +266,15 @@ unset($_SESSION['flash']);
               <td><?= e($i['ilce']) ?></td>
               <td><span class="badge <?= e($i['durum']) ?>"><?= e($i['durum']) ?></span></td>
               <td>
-                <form method="POST" onsubmit="return confirm('Bu ilanı ve bağlı başvuruları silmek istediğinize emin misiniz?');">
-                  <input type="hidden" name="csrf_token" value="<?= e($_SESSION['admin_csrf']) ?>">
+                <?php if ($i['durum'] !== 'sahiplendirildi'): ?>
+                <a href="?duzenle=<?= (int)$i['id'] ?>#ekle">Düzenle</a>
+                <form method="POST" onsubmit="return confirm('Bu ilanı silmek istediğinize emin misiniz?');">
+                  <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf']) ?>">
                   <input type="hidden" name="islem" value="ilan_sil">
                   <input type="hidden" name="ilan_id" value="<?= (int)$i['id'] ?>">
                   <button class="btn btn-danger" type="submit">Sil</button>
                 </form>
+                <?php else: ?>Tamamlandı<?php endif ?>
               </td>
             </tr>
           <?php endforeach; ?>
