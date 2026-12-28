@@ -4,17 +4,16 @@
 | --- | --- |
 | İzzetefe | public/index.php, app/views/header.php ve footer.php, ortak CSS ve JS |
 | Baran | app/views/detay ve app/views/form, public/assets/css/detay.css ve form.css |
-| Enes | database ve app/ilanlar, veritabanı şeması ve ilan işlemleri |
-| Semiha | app/basvurular ve app/panel, başvuru işlemleri ve yönetici ekranları |
+| İzzetefe | Devralınan başvuru sistemi, takip ve yönetim paneli |
+| Semiha | Veritabanı şeması ve ilan işlemleri |
 | Eymen | content ve public/assets/images, ilan metinleri ve kullanım izni olan fotoğraflar |
 | İlayda | docs, README ve görev takibi |
 
-## Birlikte kararlaştırılacak konular
+## Birlikte kontrol edilecekler
 
-- Enes ve Baran, ilan alanlarını ve detay sayfasının beklediği verileri belirlesin.
-- Baran ve Semiha, başvuru formundaki alan adlarını birlikte seçsin.
-- Enes ve Semiha, onay ve ilan durumunu tek veritabanı işlemi içinde güncellesin. Aynı hayvan için iki başvurunun onaylanamadığını test etsin.
-- Eymen ve Enes, fotoğraf dosyaları ile ilanların nasıl eşleştirileceğini belirlesin.
-- Yönetici erişim kontrolü hazır olana kadar paneli internete açmayın.
+- Baran ve İzzetefe, detay sayfasından başvuruya geçişi ve form alanlarını kontrol eder.
+- İzzetefe ve Semiha, aynı ilana iki başvuru yapıp birini onayladığında diğerinin kapandığını doğrular.
+- Eymen ve Semiha, fotoğraf dosyaları ile ilanların eşleşmesini kontrol eder.
+- İlayda, değişiklikleri inceleyip Pull Request üzerinden birleştirir.
 
-Ortak bir dosyayı değiştirmeden önce sorumlusuyla konuşun. Boş klasörlerdeki .gitkeep yalnızca klasörün Git ile taşınmasını sağlar.
+Ortak bir dosyayı değiştirmeden önce sorumlusuyla konuşun.

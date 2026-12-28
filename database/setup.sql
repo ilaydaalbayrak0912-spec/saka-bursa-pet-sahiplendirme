@@ -41,6 +41,12 @@ CREATE TABLE IF NOT EXISTS basvurular (
     CONSTRAINT fk_basvuru_ilan FOREIGN KEY (ilan_id) REFERENCES ilanlar(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS basvuru_takip (
+    basvuru_id INT PRIMARY KEY,
+    kod_ozeti CHAR(64) NOT NULL UNIQUE,
+    FOREIGN KEY (basvuru_id) REFERENCES basvurular(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 INSERT INTO ilanlar (baslik, tur, cins, yas, cinsiyet, ilce, aciklama, durum) VALUES
 ('Boncuk', 'kedi', 'Melez (tekir)', '1 yaş', 'disi', 'Nilüfer', 'Kısırlaştırılmış. Meraklı ve oyuncu Boncuk, pencere kenarında uyuyabileceği sıcak bir yuva arıyor.', 'aktif'),
 ('Şans', 'kopek', 'Melez (Orta boy)', '3 yaş', 'erkek', 'Osmangazi', 'Aşıları tam. Enerjik ve insan canlısı Şans, uzun yürüyüşlerde ona eşlik edecek bir aile bekliyor.', 'aktif'),

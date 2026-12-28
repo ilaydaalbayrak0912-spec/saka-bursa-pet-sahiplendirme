@@ -19,5 +19,5 @@
             <path d="M7 30Q20 5 33 30Q36 41 20 35Q4 41 7 30"/>
         </svg>Saka
     </a>
-    <nav><a href="./#ilanlar">İlanlar</a><a href="./#surec">Nasıl sahiplenirim?</a><a href="./#hakkimizda">Hakkımızda</a><a href="./#sorular">SSS</a></nav>
+    <nav><a href="./#ilanlar">İlanlar</a><a href="./#surec">Nasıl sahiplenirim?</a><a href="./#hakkimizda">Hakkımızda</a><a href="./#sorular">SSS</a><a href="takip.php">Başvuru takibi</a></nav>
 </header>
