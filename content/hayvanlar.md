@@ -44,7 +44,7 @@ Duman sessiz köşeleri ve yumuşak minderleri seviyor. Huzurlu bir evin yeni ü
 - Cins: Melez
 - Yaş: 5 aylık
 - Boyut: Küçük
-- Bursa ilçesi: Mudanya
+- Bursa ilçesi: Nilüfer
 - Aşı: Aşıları devam ediyor
 - Kısırlaştırma: Belirtilmedi
 - Karakter: Yavru, öğrenmeye açık
@@ -57,7 +57,7 @@ Fındık henüz dünyayı tanıyor. Sabırla eğitilip sevgiyle büyütüleceği
 - Cins: Melez (beyaz)
 - Yaş: 3 yaş
 - Boyut: Belirtilmedi
-- Bursa ilçesi: Gemlik
+- Bursa ilçesi: Osmangazi
 - Aşı: Belirtilmedi
 - Kısırlaştırma: Kısırlaştırılmış
 - Karakter: Uysal, kucak seven
@@ -70,7 +70,7 @@ Pamuk yakınlığı seviyor. Akşamları yanına kıvrılacağı bir aile arıyo
 - Cins: Golden retriever melezi
 - Yaş: 2 yaş
 - Boyut: Büyük
-- Bursa ilçesi: Gürsu
+- Bursa ilçesi: Mudanya
 - Aşı: Aşıları tam
 - Kısırlaştırma: Belirtilmedi
 - Karakter: Neşeli, hareketli
@@ -83,7 +83,7 @@ Karamel top peşinde koşmaya bayılıyor. Hareketli aileler için harika bir ar
 - Cins: Melez (siyah)
 - Yaş: 6 aylık
 - Boyut: Belirtilmedi
-- Bursa ilçesi: Kestel
+- Bursa ilçesi: Nilüfer
 - Aşı: Aşıları devam ediyor
 - Kısırlaştırma: Belirtilmedi
 - Karakter: Kâşif, oyuncu
@@ -96,7 +96,7 @@ Zeytin her kutuya girmeden rahat edemiyor. Oyun dolu bir ev arıyor.
 - Cins: Kangal melezi
 - Yaş: 7 yaş
 - Boyut: Büyük
-- Bursa ilçesi: İnegöl
+- Bursa ilçesi: Kestel
 - Aşı: Aşıları tam
 - Kısırlaştırma: Kısırlaştırılmış
 - Karakter: Olgun, sakin
@@ -109,7 +109,7 @@ Paşa ağır tempolu yürüyüşleri ve dinlenmeyi seviyor. Geniş bir alanda hu
 - Cins: Melez (sarman)
 - Yaş: 1 yaş
 - Boyut: Belirtilmedi
-- Bursa ilçesi: Karacabey
+- Bursa ilçesi: Nilüfer
 - Aşı: Aşıları tam
 - Kısırlaştırma: Belirtilmedi
 - Karakter: Konuşkan, sosyal
@@ -122,7 +122,7 @@ Limon sizi kapıda karşılamaya ve gününüzü dinlemeye hazır.
 - Cins: Terrier melezi
 - Yaş: 4 yaş
 - Boyut: Küçük
-- Bursa ilçesi: Orhangazi
+- Bursa ilçesi: Osmangazi
 - Aşı: Belirtilmedi
 - Kısırlaştırma: Kısırlaştırılmış
 - Karakter: Çekingen, hassas
