@@ -17,16 +17,47 @@ $turMap = [
 $cinsiyet = $cinsiyetMap[$ilan['cinsiyet'] ?? 'bilinmiyor'] ?? 'Belirtilmemiş';
 $tur = $turMap[$ilan['tur'] ?? ''] ?? ucfirst((string)($ilan['tur'] ?? ''));
 
-$foto = !empty($ilan['fotograf'])
-    ? '/saka-bursa-pet-sahiplendirme/public/assets/images/' . ltrim((string)$ilan['fotograf'], '/')
-    : '/saka-bursa-pet-sahiplendirme/public/assets/images/placeholder.jpg';
+$slug = mb_strtolower((string)($ilan['baslik'] ?? ''), 'UTF-8');
+$slug = str_replace(
+    ['ç', 'ğ', 'ı', 'i̇', 'ö', 'ş', 'ü', ' '],
+    ['c', 'g', 'i', 'i', 'o', 's', 'u', '-'],
+    $slug
+);
+
+$imgBaseUrl = '/saka-bursa-pet-sahiplendirme/public/assets/images/';
+$imgBaseDir = __DIR__ . '/../../../public/assets/images/';
+
+$foto1 = !empty($ilan['fotograf'])
+    ? ltrim((string)$ilan['fotograf'], '/')
+    : $slug . '.jpg';
+
+$fotograflar = [$imgBaseUrl . $foto1];
+
+// Varsa 2. fotoğrafı (-2.jpg) otomatik ekle
+$foto2 = $slug . '-2.jpg';
+if (is_file($imgBaseDir . $foto2) && $foto2 !== $foto1) {
+    $fotograflar[] = $imgBaseUrl . $foto2;
+}
 ?>
 
-<link rel="stylesheet" href="/saka-bursa-pet-sahiplendirme/app/views/detay/detay.css">
+<link rel="stylesheet" href="/saka-bursa-pet-sahiplendirme/public/assets/css/detay.css">
 
 <section class="detay-kapsayici">
     <div class="detay-galeri">
-        <img id="anaFoto" class="ana-foto" src="<?= $esc($foto) ?>" alt="<?= $esc($ilan['baslik']) ?>">
+        <img id="anaFoto" class="ana-foto" src="<?= $esc($fotograflar[0]) ?>" alt="<?= $esc($ilan['baslik']) ?>">
+
+        <?php if (count($fotograflar) > 1): ?>
+            <div class="kucuk-fotolar" style="display:flex; gap:10px; margin-top:12px;">
+                <?php foreach ($fotograflar as $index => $url): ?>
+                    <img
+                        src="<?= $esc($url) ?>"
+                        alt="<?= $esc($ilan['baslik']) ?> - Fotoğraf <?= $index + 1 ?>"
+                        onclick="document.getElementById('anaFoto').src = this.src;"
+                        style="width:88px; height:88px; object-fit:cover; border-radius:8px; cursor:pointer; border:2px solid #ddd;"
+                    >
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
     </div>
 
     <div class="detay-bilgi">
