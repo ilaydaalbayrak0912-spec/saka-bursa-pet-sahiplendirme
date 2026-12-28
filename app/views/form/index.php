@@ -105,6 +105,7 @@
             </div>
         </section>
 
+        <p><a href="aydinlatma.php" target="_blank" rel="noopener">Aydınlatma metnini oku (yeni sekme)</a></p>
         <div class="saka-form-onay">
             <input type="checkbox" id="aydinlatma" required>
             <label for="aydinlatma">
