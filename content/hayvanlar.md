@@ -1,4 +1,4 @@
-# Hayvan ilanları (ÖRNEK VERİ)
+# Hayvan ilanları 
 
 ## Boncuk
 - Tür: Dişi kedi
