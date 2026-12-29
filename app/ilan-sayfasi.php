@@ -2,7 +2,7 @@
 require_once __DIR__.'/katalog.php';
 header('Cache-Control: no-store');
 $form = $sayfa === 'form';
-if (!in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)) {
+if (!in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true) && !($form && $_SERVER['REQUEST_METHOD'] === 'POST')) {
     header('Allow: GET, HEAD');
     sakaHata(405, 'Bu sayfada henüz başvuru alınmıyor.');
 }
@@ -16,6 +16,19 @@ try {
 }
 if (($ilan['durum'] ?? '') === 'sahiplendirildi') sakaHata(410, 'Bu dostumuz yuvasını buldu.');
 if (($ilan['durum'] ?? '') !== 'aktif') sakaHata(404, 'İlan yayında değil.');
+
+$hatalar = [];
+if ($form) {
+    require_once __DIR__.'/basvurular/kaydet.php';
+    sakaOturum();
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $hatalar = sakaBasvuruKaydet($id);
+        if (!$hatalar) {
+            header('Location: basvuru.php?ilan_id='.$id.'&gonderildi=1', true, 303);
+            exit;
+        }
+    }
+}
 
 $baslik = $ilan['baslik'].($form ? ' · Başvuru' : '');
 $gorunum = __DIR__.'/views/'.$sayfa.'/index.php';
