@@ -5,5 +5,5 @@ return [
     'port' => 3306,
     'name' => 'saka',
     'user' => '',
-    'password' => '',
+    'password' => 'saka12345',
 ];
