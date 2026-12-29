@@ -1,162 +1,75 @@
-<main class="wrap saka-form">
-    <a href="detay.php?id=<?php echo (int)$ilan['id']; ?>" class="saka-form-geri">← İlan detayına geri dön</a>
+<?php
+// $ilan değişkeni ilan-sayfasi.php üzerinden veritabanından gelir.
+$esc = static fn($v): string => htmlspecialchars((string)($v ?? ''), ENT_QUOTES, 'UTF-8');
+$ilanId = (int)($ilan['id'] ?? 0);
+?>
 
-    <h1 class="saka-form-baslik">Sahiplenme Başvuru Formu</h1>
-    <p class="saka-form-aciklama">Bu form önizleme amaçlıdır. Yalnızca örnek bilgiler kullanın. Başvurular henüz kaydedilmiyor.</p>
+<main class="saka-form">
+    <a class="saka-form-geri" href="detay.php?id=<?= $ilanId ?>">← İlana dön</a>
+    <h1 class="saka-form-baslik"><?= $esc($ilan['baslik']) ?> için Sahiplenme Başvurusu</h1>
+    <p class="saka-form-aciklama">
+        <?= $esc($ilan['ilce']) ?> · <?= $esc($ilan['yas'] ?? '') ?> <?= $esc($ilan['cins'] ?? '') ?>
+    </p>
 
-    <div class="saka-form-hayvan-ozet">
-        <div class="saka-form-hayvan-foto">
-            <?php sakaFoto($ilan); ?>
+    <form action="" method="POST" class="saka-form-kart">
+        <p class="saka-form-not">Başvurular henüz açılmadı. Form şu an yalnızca önizlemedir.</p>
+        <input type="hidden" name="ilan_id" value="<?= $ilanId ?>">
+
+        <div class="saka-form-grup">
+            <label class="saka-form-etiket" for="ad_soyad">Ad Soyad *</label>
+            <input class="saka-form-input" type="text" id="ad_soyad" name="ad_soyad" maxlength="100" required>
         </div>
-        <div class="saka-form-hayvan-bilgi">
-            <strong><?php echo htmlspecialchars($ilan['baslik']); ?></strong>
-            <span><?php echo htmlspecialchars(turAdi($ilan['tur']) . ' · ' . $ilan['yas']); ?></span>
+
+        <div class="saka-form-grup">
+            <label class="saka-form-etiket" for="eposta">E-posta *</label>
+            <input class="saka-form-input" type="email" id="eposta" name="eposta" maxlength="150" required>
         </div>
-    </div>
 
-    <form method="post" id="sakaBasvuruForm" class="saka-form-kart" novalidate>
-        <input type="hidden" name="ilan_id" value="<?php echo (int)$ilan['id']; ?>">
+        <div class="saka-form-grup">
+            <label class="saka-form-etiket" for="telefon">Telefon *</label>
+            <input class="saka-form-input" type="tel" id="telefon" name="telefon" maxlength="20" placeholder="05XX XXX XX XX" required>
+        </div>
 
-        <!-- A. Kişisel Bilgiler -->
-        <section class="saka-form-bolum">
-            <h2 class="saka-form-bolum-baslik">A. Kişisel Bilgiler</h2>
+        <div class="saka-form-grup">
+            <label class="saka-form-etiket" for="ilce">Bursa İlçesi *</label>
+            <input class="saka-form-input" type="text" id="ilce" name="ilce" maxlength="80" required>
+        </div>
 
-            <div class="saka-form-grup">
-                <label class="saka-form-etiket" for="ad_soyad">Ad soyad *</label>
-                <input class="saka-form-input" type="text" id="ad_soyad" name="ad_soyad" required placeholder="Adınız ve soyadınız">
-                <span class="saka-form-hata" id="hata-ad_soyad"></span>
-            </div>
+        <div class="saka-form-grup">
+            <label class="saka-form-etiket" for="ev_tipi">Ev Tipi *</label>
+            <select class="saka-form-select" id="ev_tipi" name="ev_tipi" required>
+                <option value="">Seçiniz...</option>
+                <option value="Apartman dairesi">Apartman dairesi</option>
+                <option value="Müstakil / bahçeli ev">Müstakil / bahçeli ev</option>
+                <option value="Site içi daire">Site içi daire</option>
+                <option value="Diğer">Diğer</option>
+            </select>
+        </div>
 
-            <div class="saka-form-satir">
-                <div class="saka-form-grup">
-                    <label class="saka-form-etiket" for="telefon">Telefon numarası *</label>
-                    <input class="saka-form-input" type="tel" id="telefon" name="telefon" required placeholder="05XX XXX XX XX">
-                    <span class="saka-form-hata" id="hata-telefon"></span>
-                </div>
+        <div class="saka-form-grup">
+            <label class="saka-form-etiket" for="evde_cocuk_hayvan">Evde çocuk veya başka hayvan var mı? *</label>
+            <input class="saka-form-input" type="text" id="evde_cocuk_hayvan" name="evde_cocuk_hayvan" maxlength="150" placeholder="Örn: Çocuk yok, 1 kedi var" required>
+        </div>
 
-                <div class="saka-form-grup">
-                    <label class="saka-form-etiket" for="eposta">E-posta adresi *</label>
-                    <input class="saka-form-input" type="email" id="eposta" name="eposta" required placeholder="ornek@eposta.com">
-                    <span class="saka-form-hata" id="hata-eposta"></span>
-                </div>
-            </div>
+        <div class="saka-form-grup">
+            <label class="saka-form-etiket" for="deneyim">Daha önce evcil hayvan deneyiminiz oldu mu? *</label>
+            <textarea class="saka-form-textarea" id="deneyim" name="deneyim" rows="3" required></textarea>
+        </div>
 
-            <div class="saka-form-grup">
-                <label class="saka-form-etiket" for="ilce">İlçe *</label>
-                <input class="saka-form-input" type="text" id="ilce" name="ilce" required placeholder="Örn: Nilüfer, Osmangazi">
-                <span class="saka-form-hata" id="hata-ilce"></span>
-            </div>
-        </section>
-
-        <!-- B. Yaşam Koşulları (Semiha & Enes ile kesinleşecek ek alanlar) -->
-        <section class="saka-form-bolum">
-            <h2 class="saka-form-bolum-baslik">B. Yaşam Koşulları</h2>
-
-            <div class="saka-form-grup">
-                <label class="saka-form-etiket" for="ev_tipi">Ev tipi</label>
-                <select class="saka-form-select" id="ev_tipi" name="ev_tipi">
-                    <option value="">Seçiniz</option>
-                    <option value="apartman">Apartman</option>
-                    <option value="mustakil">Müstakil</option>
-                </select>
-            </div>
-
-            <div class="saka-form-grup">
-                <span class="saka-form-etiket">Bahçe var mı?</span>
-                <div class="saka-form-secenekler">
-                    <label class="saka-form-radyo"><input type="radio" name="bahce_var" value="evet"> Evet</label>
-                    <label class="saka-form-radyo"><input type="radio" name="bahce_var" value="hayir"> Hayır</label>
-                </div>
-            </div>
-
-            <div class="saka-form-grup">
-                <span class="saka-form-etiket">Evde çocuk var mı?</span>
-                <div class="saka-form-secenekler">
-                    <label class="saka-form-radyo"><input type="radio" name="cocuk_var" value="evet"> Evet</label>
-                    <label class="saka-form-radyo"><input type="radio" name="cocuk_var" value="hayir"> Hayır</label>
-                </div>
-            </div>
-
-            <div class="saka-form-grup">
-                <span class="saka-form-etiket">Evde başka hayvan var mı?</span>
-                <div class="saka-form-secenekler">
-                    <label class="saka-form-radyo"><input type="radio" name="baska_hayvan_var" value="evet"> Evet</label>
-                    <label class="saka-form-radyo"><input type="radio" name="baska_hayvan_var" value="hayir"> Hayır</label>
-                </div>
-            </div>
-        </section>
-
-        <!-- C. Deneyim ve Başvuru Gerekçesi -->
-        <section class="saka-form-bolum">
-            <h2 class="saka-form-bolum-baslik">C. Deneyim ve Başvuru Gerekçesi</h2>
-
-            <div class="saka-form-grup">
-                <span class="saka-form-etiket">Daha önce hayvan baktın mı?</span>
-                <div class="saka-form-secenekler">
-                    <label class="saka-form-radyo"><input type="radio" name="deneyim_var" value="evet"> Evet</label>
-                    <label class="saka-form-radyo"><input type="radio" name="deneyim_var" value="hayir"> Hayır</label>
-                </div>
-            </div>
-
-            <div class="saka-form-grup">
-                <label class="saka-form-etiket" for="mesaj">Bu hayvanı neden sahiplenmek istiyorsun? *</label>
-                <textarea class="saka-form-textarea" id="mesaj" name="mesaj" required placeholder="Kısaca kendinizden ve neden sahiplenmek istediğinizden bahsedin..."></textarea>
-                <span class="saka-form-hata" id="hata-mesaj"></span>
-            </div>
-        </section>
+        <div class="saka-form-grup">
+            <label class="saka-form-etiket" for="gerekce">Neden <?= $esc($ilan['baslik']) ?>'ı sahiplenmek istiyorsunuz? *</label>
+            <textarea class="saka-form-textarea" id="gerekce" name="gerekce" rows="4" required></textarea>
+        </div>
 
         <div class="saka-form-onay">
-            <input type="checkbox" id="aydinlatma" required>
-            <label for="aydinlatma">
-                Bu önizlemede yalnızca örnek bilgiler kullandım.
+            <label>
+                <input type="checkbox" name="kvkk_onay" required>
+                <span><a href="aydinlatma.php">Aydınlatma metnini</a> okudum.</span>
             </label>
         </div>
-        <span class="saka-form-hata" id="hata-aydinlatma"></span>
 
-        <div class="saka-form-not" id="onizlemeNotu" style="display:none;">
-            Önizleme kontrolü başarılı! Gerçek başvuru kaydı, sunucu bağlantısı tamamlandığında alınacaktır.
+        <div class="form-butonlar">
+            <button type="submit" class="saka-form-buton" disabled>Başvuruyu Gönder</button>
         </div>
-
-        <button type="submit" class="saka-form-buton">Formu kontrol et</button>
     </form>
 </main>
-
-<script>
-document.getElementById('sakaBasvuruForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-
-    const alanlar = [
-        { id: 'ad_soyad', mesaj: 'Lütfen ad soyad bilginizi girin.' },
-        { id: 'telefon',  mesaj: 'Lütfen telefon numaranızı girin.' },
-        { id: 'eposta',   mesaj: 'Lütfen geçerli bir e-posta adresi girin.' },
-        { id: 'ilce',     mesaj: 'Lütfen ilçe bilginizi girin.' },
-        { id: 'mesaj',    mesaj: 'Lütfen başvuru gerekçenizi yazın.' }
-    ];
-
-    let gecerli = true;
-
-    alanlar.forEach(function (alan) {
-        const input = document.getElementById(alan.id);
-        const hata  = document.getElementById('hata-' + alan.id);
-        const deger = input.value.trim();
-
-        if (!deger || (alan.id === 'eposta' && !deger.includes('@'))) {
-            hata.textContent = alan.mesaj;
-            gecerli = false;
-        } else {
-            hata.textContent = '';
-        }
-    });
-
-    const onay = document.getElementById('aydinlatma');
-    const onayHata = document.getElementById('hata-aydinlatma');
-    if (!onay.checked) {
-        onayHata.textContent = 'Lütfen yalnızca örnek bilgiler kullandığınızı doğrulayın.';
-        gecerli = false;
-    } else {
-        onayHata.textContent = '';
-    }
-
-    document.getElementById('onizlemeNotu').style.display = gecerli ? 'block' : 'none';
-});
-</script>
