@@ -1,77 +1,24 @@
 <?php
-session_start();
-
-$db = require __DIR__ . '/../config/database.local.php';
-$dsn = "mysql:host={$db['host']};port={$db['port']};dbname={$db['name']};charset=utf8mb4";
-$pdo = new PDO($dsn, $db['user'], $db['password'], [
-    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-]);
-
-function e($str): string {
-    return htmlspecialchars((string)$str, ENT_QUOTES, 'UTF-8');
-}
-
-if (!empty($_SESSION['admin_id'])) {
-    header('Location: panel.php');
-    exit;
-}
-
-if (empty($_SESSION['login_csrf'])) {
-    $_SESSION['login_csrf'] = bin2hex(random_bytes(32));
-}
-
-$adminSayisi = (int)$pdo->query("SELECT COUNT(*) FROM kullanicilar WHERE rol = 'admin'")->fetchColumn();
-$ilkKurulum = ($adminSayisi === 0);
+require_once __DIR__.'/../app/oturum.php';
 $hata = '';
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $gelenToken = $_POST['csrf_token'] ?? '';
-
-    if ($gelenToken === '' or !hash_equals($_SESSION['login_csrf'], $gelenToken)) {
-        $hata = 'Güvenlik doğrulaması başarısız.';
-    } else {
-        $eposta = trim($_POST['eposta'] ?? '');
-        $sifre  = $_POST['sifre'] ?? '';
-
-        if ($ilkKurulum) {
-            $adSoyad = trim($_POST['ad_soyad'] ?? '');
-
-            if ($adSoyad === '') {
-                $hata = 'Ad soyad alanı boş bırakılamaz.';
-            } elseif (!filter_var($eposta, FILTER_VALIDATE_EMAIL)) {
-                $hata = 'Geçerli bir e-posta adresi girin.';
-            } elseif (strlen($sifre) < 6) {
-                $hata = 'Şifre en az 6 karakter olmalıdır.';
-            } else {
-                $hash = password_hash($sifre, PASSWORD_DEFAULT);
-                $ekle = $pdo->prepare("INSERT INTO kullanicilar (ad_soyad, eposta, sifre, rol) VALUES (?, ?, ?, 'admin')");
-                $ekle->execute([$adSoyad, $eposta, $hash]);
-
-                session_regenerate_id(true);
-                $_SESSION['admin_id'] = (int)$pdo->lastInsertId();
-                $_SESSION['admin_ad'] = $adSoyad;
-                $_SESSION['admin_csrf'] = bin2hex(random_bytes(32));
-                header('Location: panel.php');
-                exit;
-            }
-        } else {
-            $stmt = $pdo->prepare("SELECT id, ad_soyad, sifre FROM kullanicilar WHERE eposta = ? AND rol = 'admin'");
-            $stmt->execute([$eposta]);
-            $yonetici = $stmt->fetch();
-
-            if ($yonetici and password_verify($sifre, $yonetici['sifre'])) {
-                session_regenerate_id(true);
-                $_SESSION['admin_id'] = (int)$yonetici['id'];
-                $_SESSION['admin_ad'] = $yonetici['ad_soyad'];
-                $_SESSION['admin_csrf'] = bin2hex(random_bytes(32));
-                header('Location: panel.php');
-                exit;
-            }
-
-            $hata = 'E-posta veya şifre hatalı.';
-        }
+    istekKontrol();
+    try {
+        $q = sakaDb()->prepare("SELECT id, sifre FROM kullanicilar WHERE eposta=? AND rol='admin'");
+        $q->execute([sakaPost('eposta')]);
+        $hesap = $q->fetch();
+    } catch (Throwable $e) {
+        http_response_code(503);
+        $hesap = false;
+        $hata = 'Yönetim veritabanına ulaşılamadı. Lütfen kurulumu kontrol edin.';
     }
+    if ($hesap && is_string($_POST['sifre'] ?? null) && password_verify($_POST['sifre'], $hesap['sifre'])) {
+        session_regenerate_id(true);
+        $_SESSION = ['admin_id'=>(int)$hesap['id'], 'son'=>time(), 'csrf'=>bin2hex(random_bytes(32))];
+        header('Location: panel.php', true, 303);
+        exit;
+    }
+    if (!$hata) $hata = 'E-posta veya şifre hatalı.';
 }
 ?>
 <!DOCTYPE html>
@@ -86,42 +33,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     h1 { margin-top: 0; font-size: 22px; }
     label { display: block; margin-top: 14px; font-weight: 600; font-size: 14px; }
     input { width: 100%; padding: 10px; margin-top: 6px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 14px; }
-    button { width: 100%; margin-top: 20px; padding: 11px; background: #2563eb; color: #fff; border: 0; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
-    button:hover { background: #1d4ed8; }
+    button { width: 100%; margin-top: 20px; padding: 11px; background: #185b49; color: #fff; border: 0; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    button:hover { background: #123f35; }
     .alert { padding: 10px 12px; border-radius: 8px; font-size: 14px; margin-bottom: 14px; }
     .alert-info { background: #e0f2fe; color: #075985; }
     .alert-err { background: #fee2e2; color: #991b1b; }
     .back { text-align: center; margin-top: 16px; font-size: 14px; }
-    .back a { color: #2563eb; text-decoration: none; }
+    .back a { color: #185b49; text-decoration: none; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1><?= $ilkKurulum ? 'İlk Yönetici Hesabını Oluştur' : 'Yönetici Girişi' ?></h1>
-
-    <?php if ($ilkKurulum): ?>
-      <div class="alert alert-info">Henüz yönetici hesabı yok. Tek seferlik olarak kendi admin hesabını oluştur.</div>
-    <?php endif; ?>
-
+    <h1>Saka · Yönetici girişi</h1>
     <?php if ($hata !== ''): ?>
-      <div class="alert alert-err"><?= e($hata) ?></div>
+      <div class="alert alert-err"><?= htmlspecialchars($hata) ?></div>
     <?php endif; ?>
 
     <form method="POST">
-      <input type="hidden" name="csrf_token" value="<?= e($_SESSION['login_csrf']) ?>">
-
-      <?php if ($ilkKurulum): ?>
-        <label for="ad_soyad">Ad Soyad</label>
-        <input type="text" id="ad_soyad" name="ad_soyad" required placeholder="Örn: Abdulkadir">
-      <?php endif; ?>
-
+      <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf'] ?>">
       <label for="eposta">E-posta</label>
-      <input type="email" id="eposta" name="eposta" required placeholder="admin@saka.com">
+      <input type="email" id="eposta" name="eposta" required autocomplete="username">
 
       <label for="sifre">Şifre</label>
-      <input type="password" id="sifre" name="sifre" required <?= $ilkKurulum ? 'minlength="6"' : '' ?>>
+      <input type="password" id="sifre" name="sifre" required autocomplete="current-password">
 
-      <button type="submit"><?= $ilkKurulum ? 'Hesabı Oluştur ve Panele Gir' : 'Giriş Yap' ?></button>
+      <button type="submit">Giriş yap</button>
     </form>
 
     <div class="back"><a href="../index.php">← Ana sayfaya dön</a></div>

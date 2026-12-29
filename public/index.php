@@ -88,7 +88,7 @@ require __DIR__ . '/../app/views/header.php';
 
             </form>
         </div>
-        <p class="notice">Örnek ilanlar · Görseller yapay zekâyla oluşturulmuştur. Başvurular henüz açılmadı.</p>
+        <p class="notice">Örnek ilanlar · Görseller yapay zekâyla oluşturulmuştur. Test için yalnızca örnek bilgiler kullanın.</p>
         <div class="pets">
             <?php foreach ($sonuc as $ilan): ?>
             <article>
@@ -123,7 +123,7 @@ require __DIR__ . '/../app/views/header.php';
                 <?php endforeach ?>
             </ul>
         </details>
-        <p class="notice">Bu örnek projede başvuru formu yalnızca önizleme için açıktır.</p>
+        <p class="notice">Başvurunuzun durumunu size verilen takip koduyla öğrenebilirsiniz.</p>
     </section>
     <div class="bilgi-grid">
         <section id="hakkimizda">

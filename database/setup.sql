@@ -41,14 +41,31 @@ CREATE TABLE IF NOT EXISTS basvurular (
     CONSTRAINT fk_basvuru_ilan FOREIGN KEY (ilan_id) REFERENCES ilanlar(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO ilanlar (baslik, tur, cins, yas, cinsiyet, ilce, aciklama, durum) VALUES
-('Boncuk', 'kedi', 'Melez (tekir)', '1 yaş', 'disi', 'Nilüfer', 'Kısırlaştırılmış. Meraklı ve oyuncu Boncuk, pencere kenarında uyuyabileceği sıcak bir yuva arıyor.', 'aktif'),
-('Şans', 'kopek', 'Melez (Orta boy)', '3 yaş', 'erkek', 'Osmangazi', 'Aşıları tam. Enerjik ve insan canlısı Şans, uzun yürüyüşlerde ona eşlik edecek bir aile bekliyor.', 'aktif'),
-('Duman', 'kedi', 'Melez (gri)', '2 yaş', 'erkek', 'Yıldırım', 'Aşıları tam. Sakin ve uysal Duman, huzurlu bir evin yeni üyesi olmaya hazır.', 'aktif'),
-('Fındık', 'kopek', 'Melez (Küçük boy)', '5 aylık', 'disi', 'Nilüfer', 'Aşıları devam ediyor. Minik Fındık, sabırla eğitilip sevgiyle büyütüleceği bir yuva arıyor.', 'aktif'),
-('Pamuk', 'kedi', 'Melez (beyaz)', '3 yaş', 'disi', 'Osmangazi', 'Kısırlaştırılmış. Kucağı seven, uysal Pamuk, akşamları yanına kıvrılacağı bir aile arıyor.', 'aktif'),
-('Karamel', 'kopek', 'Golden retriever melezi (Büyük boy)', '2 yaş', 'erkek', 'Mudanya', 'Aşıları tam. Neşeli Karamel top peşinde koşmaya bayılıyor. Hareketli aileler için harika bir arkadaş.', 'aktif'),
-('Zeytin', 'kedi', 'Melez (siyah)', '6 aylık', 'disi', 'Görükle', 'Aşıları devam ediyor. Minik kâşif Zeytin her kutuya girmeden rahat edemiyor. Oyun dolu bir ev arıyor.', 'aktif'),
-('Paşa', 'kopek', 'Kangal melezi (Büyük boy)', '7 yaş', 'erkek', 'Kestel', 'Aşıları tam, kısırlaştırılmış. Olgun ve sakin Paşa, huzurlu yürüyüşleri ve yumuşak bir minderi seviyor.', 'aktif'),
-('Limon', 'kedi', 'Melez (sarman)', '1 yaş', 'erkek', 'Nilüfer', 'Aşıları tam. Konuşkan Limon sizi kapıda karşılamaya ve gününüzü dinlemeye hazır.', 'aktif'),
-('Bulut', 'kopek', 'Terrier melezi (Küçük boy)', '4 yaş', 'disi', 'Osmangazi', 'Kısırlaştırılmış. Biraz çekingen Bulut, sabırlı ve sevgi dolu bir ailede açılmayı bekliyor.', 'aktif');
+CREATE TABLE IF NOT EXISTS basvuru_takip (
+    basvuru_id INT PRIMARY KEY,
+    kod_ozeti CHAR(64) NOT NULL UNIQUE,
+    FOREIGN KEY (basvuru_id) REFERENCES basvurular(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Mevcut ilanlara dokunmadan yalnızca boş katalog için örnek ekle.
+SET @saka_bos = (SELECT COUNT(*) = 0 FROM ilanlar);
+INSERT INTO ilanlar (baslik, tur, cins, yas, cinsiyet, ilce, aciklama, durum)
+SELECT 'Boncuk', 'kedi', 'Melez (tekir)', '1 yaş', 'disi', 'Nilüfer', 'Kısırlaştırılmış. Meraklı ve oyuncu Boncuk, pencere kenarında uyuyabileceği sıcak bir yuva arıyor.', 'aktif' WHERE @saka_bos = 1
+UNION ALL
+SELECT 'Şans', 'kopek', 'Melez (Orta boy)', '3 yaş', 'erkek', 'Osmangazi', 'Aşıları tam. Enerjik ve insan canlısı Şans, uzun yürüyüşlerde ona eşlik edecek bir aile bekliyor.', 'aktif' WHERE @saka_bos = 1
+UNION ALL
+SELECT 'Duman', 'kedi', 'Melez (gri)', '2 yaş', 'erkek', 'Yıldırım', 'Aşıları tam. Sakin ve uysal Duman, huzurlu bir evin yeni üyesi olmaya hazır.', 'aktif' WHERE @saka_bos = 1
+UNION ALL
+SELECT 'Fındık', 'kopek', 'Melez (Küçük boy)', '5 aylık', 'disi', 'Nilüfer', 'Aşıları devam ediyor. Minik Fındık, sabırla eğitilip sevgiyle büyütüleceği bir yuva arıyor.', 'aktif' WHERE @saka_bos = 1
+UNION ALL
+SELECT 'Pamuk', 'kedi', 'Melez (beyaz)', '3 yaş', 'disi', 'Osmangazi', 'Kısırlaştırılmış. Kucağı seven, uysal Pamuk, akşamları yanına kıvrılacağı bir aile arıyor.', 'aktif' WHERE @saka_bos = 1
+UNION ALL
+SELECT 'Karamel', 'kopek', 'Golden retriever melezi (Büyük boy)', '2 yaş', 'erkek', 'Mudanya', 'Aşıları tam. Neşeli Karamel top peşinde koşmaya bayılıyor. Hareketli aileler için harika bir arkadaş.', 'aktif' WHERE @saka_bos = 1
+UNION ALL
+SELECT 'Zeytin', 'kedi', 'Melez (siyah)', '6 aylık', 'disi', 'Görükle', 'Aşıları devam ediyor. Minik kâşif Zeytin her kutuya girmeden rahat edemiyor. Oyun dolu bir ev arıyor.', 'aktif' WHERE @saka_bos = 1
+UNION ALL
+SELECT 'Paşa', 'kopek', 'Kangal melezi (Büyük boy)', '7 yaş', 'erkek', 'Kestel', 'Aşıları tam, kısırlaştırılmış. Olgun ve sakin Paşa, huzurlu yürüyüşleri ve yumuşak bir minderi seviyor.', 'aktif' WHERE @saka_bos = 1
+UNION ALL
+SELECT 'Limon', 'kedi', 'Melez (sarman)', '1 yaş', 'erkek', 'Nilüfer', 'Aşıları tam. Konuşkan Limon sizi kapıda karşılamaya ve gününüzü dinlemeye hazır.', 'aktif' WHERE @saka_bos = 1
+UNION ALL
+SELECT 'Bulut', 'kopek', 'Terrier melezi (Küçük boy)', '4 yaş', 'disi', 'Osmangazi', 'Kısırlaştırılmış. Biraz çekingen Bulut, sabırlı ve sevgi dolu bir ailede açılmayı bekliyor.', 'aktif' WHERE @saka_bos = 1;

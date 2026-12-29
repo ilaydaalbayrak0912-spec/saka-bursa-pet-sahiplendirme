@@ -58,13 +58,18 @@ function sakaFotograflar(array $ilan): array
 {
     $dosya = trim($ilan['fotograf'] ?? '');
     $klasor = 'assets/images/';
+    if (preg_match('/^[a-f0-9]{32}\.(jpg|png|webp)$/D',$dosya) && is_file(__DIR__.'/../storage/'.$dosya)) {
+        return ['foto.php?ad='.$dosya];
+    }
     if ($dosya !== '') {
         if (!preg_match('~^(?:assets/images/(?:hayvanlar/)?)?[a-zA-Z0-9_-]+[.](?:jpe?g|png|webp)$~iD', $dosya)) {
             return [];
         }
         $adaylar = str_contains($dosya, '/') ? [$dosya] : [$klasor.$dosya, $klasor.'hayvanlar/'.$dosya];
         foreach ($adaylar as $yol) {
-            if (is_file(__DIR__.'/../public/'.$yol)) return [$yol];
+            if (!is_file(__DIR__.'/../public/'.$yol)) continue;
+            $ikinci = preg_replace('/\.jpg$/i', '-2.jpg', $yol);
+            return $ikinci !== $yol && is_file(__DIR__.'/../public/'.$ikinci) ? [$yol, $ikinci] : [$yol];
         }
         return [];
     }

@@ -1,0 +1,8 @@
+# Depo htdocs altında klonlandığında yalnız public içeriğini sun.
+Options -Indexes
+RewriteEngine On
+RewriteCond %{REQUEST_URI} ^(/[^/].*/)(?:index\.php)?$
+RewriteRule ^(?:index\.php)?$ %1public/ [R=302,L]
+RewriteCond %{REQUEST_URI} ^(/[^/].*?/)(?:admin/(?:giris|panel|cikis)|detay|ilan|basvuru|takip|durum|panel|aydinlatma)\.php$
+RewriteRule ^((?:admin/(?:giris|panel|cikis)|detay|ilan|basvuru|takip|durum|panel|aydinlatma)\.php)$ %1public/$1 [R=302,L]
+RewriteRule !^public(?:/|$) - [F,L]
