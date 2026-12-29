@@ -1,9 +1,9 @@
 <?php
-// database.local.php adıyla kopyalayın. Yalnızca yerel kopyayı düzenleyin.
 return [
     'host' => '127.0.0.1',
     'port' => 3306,
     'name' => 'saka',
-    'user' => '',
+    'user' => 'root',
     'password' => '',
+    'panel_sifre' => 'saka12345',
 ];
