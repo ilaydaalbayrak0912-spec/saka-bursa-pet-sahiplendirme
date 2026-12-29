@@ -1,6 +1,6 @@
 <?php
 if (PHP_SAPI !== 'cli') exit;
-require __DIR__.'/../app/database.php';
+require_once __DIR__.'/../app/database.php';
 $eposta = $argv[1] ?? '';
 if (!filter_var($eposta, FILTER_VALIDATE_EMAIL) || strlen($eposta)>150) {
     fwrite(STDERR, "Kullanım: php tools/yonetici.php eposta\n");
