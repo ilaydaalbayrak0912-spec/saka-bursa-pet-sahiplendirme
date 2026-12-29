@@ -1,9 +1,13 @@
 <?php
 require_once __DIR__.'/database.php';
 ini_set('session.use_strict_mode', '1');
-session_name('SAKASESSID');
+// Aynı bilgisayarda farklı proje kopyaları oturum paylaşmasın.
+$kok = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME']));
+if (basename($kok) === 'admin') $kok = dirname($kok);
+$kok = rtrim(str_replace('\\', '/', $kok), '/').'/';
+session_name('SAKA'.substr(hash('sha256', __DIR__), 0, 12));
 session_set_cookie_params([
-    'httponly'=>true, 'samesite'=>'Lax',
+    'path'=>$kok, 'httponly'=>true, 'samesite'=>'Lax',
     'secure'=>!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'
 ]);
 session_start();
@@ -20,6 +24,10 @@ function istekKontrol(): void {
     }
 }
 function yoneticiGerekli(): void {
+    if (empty($_SESSION['admin_id'])) {
+        header('Location: giris.php', true, 303);
+        exit;
+    }
     $q = sakaDb()->prepare("SELECT ad_soyad FROM kullanicilar WHERE id=? AND rol='admin'");
     $q->execute([$_SESSION['admin_id'] ?? 0]);
     $ad = $q->fetchColumn();

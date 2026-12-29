@@ -3,16 +3,22 @@ require_once __DIR__.'/../app/oturum.php';
 $hata = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     istekKontrol();
-    $q = sakaDb()->prepare("SELECT id, sifre FROM kullanicilar WHERE eposta=? AND rol='admin'");
-    $q->execute([sakaPost('eposta')]);
-    $hesap = $q->fetch();
+    try {
+        $q = sakaDb()->prepare("SELECT id, sifre FROM kullanicilar WHERE eposta=? AND rol='admin'");
+        $q->execute([sakaPost('eposta')]);
+        $hesap = $q->fetch();
+    } catch (Throwable $e) {
+        http_response_code(503);
+        $hesap = false;
+        $hata = 'Yönetim veritabanına ulaşılamadı. Lütfen kurulumu kontrol edin.';
+    }
     if ($hesap && is_string($_POST['sifre'] ?? null) && password_verify($_POST['sifre'], $hesap['sifre'])) {
         session_regenerate_id(true);
         $_SESSION = ['admin_id'=>(int)$hesap['id'], 'son'=>time(), 'csrf'=>bin2hex(random_bytes(32))];
         header('Location: panel.php', true, 303);
         exit;
     }
-    $hata = 'E-posta veya şifre hatalı.';
+    if (!$hata) $hata = 'E-posta veya şifre hatalı.';
 }
 ?>
 <!DOCTYPE html>
@@ -45,14 +51,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <form method="POST">
       <input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf'] ?>">
-
-
-
       <label for="eposta">E-posta</label>
-      <input type="email" id="eposta" name="eposta" required placeholder="admin@saka.com">
+      <input type="email" id="eposta" name="eposta" required autocomplete="username">
 
       <label for="sifre">Şifre</label>
-      <input type="password" id="sifre" name="sifre" required >
+      <input type="password" id="sifre" name="sifre" required autocomplete="current-password">
 
       <button type="submit">Giriş yap</button>
     </form>
